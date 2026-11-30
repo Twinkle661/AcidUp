@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -94,6 +95,19 @@ F=
 		if got[k] != v {
 			t.Errorf("%s = %q, want %q", k, got[k], v)
 		}
+	}
+}
+
+func TestDirectoryInsteadOfFile(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "config.yaml")
+	if err := os.Mkdir(cfgPath, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(EnvConfig, cfgPath)
+	_, err := Load()
+	if err == nil || !strings.Contains(err.Error(), "is a directory") {
+		t.Fatalf("want a clear directory error, got %v", err)
 	}
 }
 

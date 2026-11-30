@@ -124,6 +124,9 @@ func (c Config) validate() error {
 }
 
 func readYAML(path string, cfg *Config) error {
+	if err := notADir(path); err != nil {
+		return err
+	}
 	raw, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil // no config file: defaults + environment only
@@ -133,6 +136,17 @@ func readYAML(path string, cfg *Config) error {
 	}
 	if err := yaml.Unmarshal(raw, cfg); err != nil {
 		return fmt.Errorf("%s: %w", path, err)
+	}
+	return nil
+}
+
+// notADir catches the classic single-file bind mount mistake: when the host
+// file does not exist, Docker creates an empty directory in its place.
+func notADir(path string) error {
+	if st, err := os.Stat(path); err == nil && st.IsDir() {
+		return fmt.Errorf("%s is a directory, not a file. If it is a bind mount, the host file "+
+			"probably did not exist, so Docker created a directory: create the file on the host, "+
+			"remove that directory, then recreate the container", path)
 	}
 	return nil
 }

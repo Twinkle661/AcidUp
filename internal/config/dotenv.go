@@ -22,6 +22,9 @@ import (
 //
 // Variable expansion (${OTHER}) is deliberately not supported.
 func ReadDotenv(path string) (map[string]string, error) {
+	if err := notADir(path); err != nil {
+		return nil, err
+	}
 	f, err := os.Open(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return map[string]string{}, nil

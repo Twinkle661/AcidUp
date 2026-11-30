@@ -1,4 +1,4 @@
-# Copy to compose.yaml and adjust.
+# Copy to compose.yaml, and config.example.yaml to config.yaml, then adjust.
 services:
   acidup:
     build: .
@@ -7,10 +7,17 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - acidup-data:/data         # state.json, icons/, optional themes/
-      - ./config:/config:ro       # config.yaml and (optional) .env
-    # Alternative to a .env inside ./config: let compose fill the variable from
-    # its own project .env (next to this file) and pass it through.
+      - acidup-data:/data                       # state.json, icons/, optional themes/
+      # The host file must exist before `up`: if it is missing, Docker creates
+      # an empty directory in its place and the service refuses to start.
+      - ./config.yaml:/config/config.yaml:ro
+      # Optional. The same .env also feeds compose's own ${VAR} substitution.
+      # - ./.env:/config/.env:ro
+      #
+      # Alternative to both lines above: one directory holding config.yaml and
+      # .env. It may be empty, and a missing file is simply skipped.
+      # - ./config:/config:ro
+    # Or pass single variables through instead of mounting .env:
     # environment:
     #   ACIDUP_PASSWORD: ${ACIDUP_PASSWORD}
 

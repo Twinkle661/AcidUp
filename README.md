@@ -8,7 +8,8 @@ active theme are edited in the browser at `/admin`.
 ## Quick start
 
 ```sh
-mkdir config && cp config.example.yaml config/config.yaml   # optional
+cp config.example.yaml config.yaml      # must exist before `up` (see compose.example.yaml)
+cp .env.example .env                    # optional, then uncomment its line in compose.yaml
 cp compose.example.yaml compose.yaml
 docker compose up -d --build
 # → http://localhost:8080   editor: http://localhost:8080/admin
