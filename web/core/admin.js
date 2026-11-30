@@ -105,6 +105,35 @@ function move(list, index, delta) {
   return true;
 }
 
+/*
+  Sorting. Intl.Collator rather than < so case, accents and digits behave
+  ("Item 2" before "Item 10", "éclair" next to "eclair"); CJK names get the
+  browser locale's collation. A link without a name sorts by its URL host.
+  Array.prototype.sort is stable, so equal keys keep their current order.
+*/
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+function linkKey(link) {
+  if (link.name?.trim()) return link.name.trim();
+  try { return new URL(link.url).hostname.replace(/^www\./, ''); }
+  catch { return link.url || ''; }
+}
+
+const byKey = (key) => (a, b) => collator.compare(key(a), key(b));
+
+function isSorted(list, cmp) {
+  return list.every((item, i) => i === 0 || cmp(list[i - 1], item) <= 0);
+}
+
+/* Sorts A→Z; if the list is already A→Z, reverses to Z→A. Returns whether anything moved. */
+function sortToggle(list, key) {
+  const asc = byKey(key);
+  const before = list.slice();
+  if (isSorted(list, asc)) list.sort((a, b) => asc(b, a));
+  else list.sort(asc);
+  return list.some((item, i) => item !== before[i]);
+}
+
 function iconPreview(link) {
   if (link.icon) return link.icon;
   return link.iconUrl || '';
@@ -125,6 +154,7 @@ function renderGroups() {
     node.addEventListener('click', (event) => {
       const act = event.target.closest('[data-act]')?.dataset.act;
       if (!act || event.target.closest('.link')) return;
+      if (act === 'group-sort' && sortToggle(group.links, linkKey)) { markDirty(); renderGroups(); }
       if (act === 'group-up' && move(state.groups, gi, -1)) { markDirty(); renderGroups(); }
       if (act === 'group-down' && move(state.groups, gi, 1)) { markDirty(); renderGroups(); }
       if (act === 'group-del' && confirmDelete(`group "${group.name}" and its ${group.links.length} link(s)`)) {
@@ -209,6 +239,23 @@ function renderLink(tpl, group, gi, link, li) {
 function confirmDelete(what) {
   return window.confirm(`Delete ${what}? Until you save, reloading the page undoes this.`);
 }
+
+/* Always A→Z (no toggle): with several groups a mixed "reverse" would be confusing. */
+$('#sort-all').addEventListener('click', () => {
+  const asc = byKey(linkKey);
+  let changed = false;
+  for (const group of state.groups) {
+    const before = group.links.slice();
+    group.links.sort(asc);
+    changed ||= group.links.some((link, i) => link !== before[i]);
+  }
+  if (changed) { markDirty(); renderGroups(); }
+  else setStatus('Already sorted');
+});
+
+$('#sort-groups').addEventListener('click', () => {
+  if (sortToggle(state.groups, (g) => g.name || '')) { markDirty(); renderGroups(); }
+});
 
 $('#add-group').addEventListener('click', () => {
   state.groups.push({ name: `New ${state.groups.length + 1}`, links: [] });
