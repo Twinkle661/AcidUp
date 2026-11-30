@@ -12,9 +12,12 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/acidup ./cmd/acidu
 FROM gcr.io/distroless/static-debian12:nonroot
 WORKDIR /
 COPY --from=build /out/acidup /acidup
-# Pre-create the data mount point owned by the nonroot user (uid 65532), so a
-# fresh named volume is writable. A bind mount keeps the host's ownership.
-COPY --from=build --chown=65532:65532 /out/data /data
+# Runs as 1000:100 (the usual first user / "users" group, as with linuxserver
+# PUID/PGID), so a bind-mounted ./data owned by you is writable as is. Override
+# with `user:` in compose. The binary is static, so any uid works.
+# /data is pre-created with the same owner so a fresh named volume is writable too.
+COPY --from=build --chown=1000:100 /out/data /data
+USER 1000:100
 
 # Paths resolve against WORKDIR (/), exactly as they do for `go run` in the
 # repo: ./config.yaml, ./.env next to it, ./data. Mount config.yaml and .env

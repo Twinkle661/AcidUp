@@ -75,7 +75,8 @@ data/
 ```
 
 It is all plain files, so back it up with restic or similar. The image runs as
-uid 65532. A bind-mounted `data/` must be writable by that uid.
+`1000:100` by default, so a bind-mounted `./data` owned by that user just works;
+for another owner set `user: "<uid>:<gid>"` in compose.
 
 ## Icons
 

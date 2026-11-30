@@ -4,6 +4,9 @@ services:
     build: .
     container_name: acidup
     restart: unless-stopped
+    # The image runs as 1000:100. Set this if your files belong to someone else
+    # (the data directory or volume must be writable by this uid).
+    # user: "1000:100"
     ports:
       - "8080:8080"
     volumes:
