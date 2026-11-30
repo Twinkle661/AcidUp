@@ -224,12 +224,16 @@ async function load() {
   if (!res.ok) { setStatus(`Could not load: ${await errorText(res)}`, 'error'); return; }
   etag = res.headers.get('ETag');
   state = await res.json();
+  if (!etag) {
+    // Without it every save would send If-Match: null and fail as a conflict.
+    setStatus('No ETag on /api/state (stripped by a proxy?). Saving will not work', 'error');
+  }
   dirty = false;
   saveBtn.disabled = true;
   renderContent();
   await renderThemes();
   renderGroups();
-  setStatus('Loaded');
+  if (etag) setStatus('Loaded');
 }
 
 /* iconUrl is computed by the server; drop it so the saved file stays clean. */
