@@ -5,6 +5,15 @@
   with PUT /api/state. The ETag from the last GET/PUT goes in If-Match, so a
   save made from another tab is detected (412) instead of silently overwritten.
 
+  Conflicts never throw edits away:
+  - On 412 the edits stay in memory and the bar offers "Overwrite with mine"
+    (re-read the ETag, save again) or "Discard mine, load latest".
+  - When the tab becomes visible again it re-checks the ETag, so a change made
+    elsewhere shows up before you start editing a stale copy (reloaded quietly
+    if you have no edits, flagged as a conflict if you do).
+  - Unsaved edits are mirrored to sessionStorage (per tab, survives reload and
+    crash restore) and offered back on the next load.
+
   Auth: every request goes through api(). A 401 calls onUnauthorized(). With
   HTTP Basic the browser already prompted when /admin loaded, so the hook only
   reports. A future cookie login would redirect to its login page here.
@@ -13,10 +22,17 @@
 let state = null;
 let etag = null;
 let dirty = false;
+let saving = false;
+let conflict = false;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const statusEl = $('#status');
 const saveBtn = $('#save');
+const conflictEl = $('#conflict');
+
+/* Compressing proxies (Cloudflare, nginx gzip) send W/"…" on GET, while the
+   PUT body carries the plain tag. Compare them without the prefix. */
+const sameTag = (a, b) => !!a && !!b && a.replace(/^W\//, '') === b.replace(/^W\//, '');
 
 /* ---- api ---------------------------------------------------------------- */
 
@@ -44,8 +60,40 @@ function setStatus(text, kind = '') {
 
 function markDirty() {
   dirty = true;
-  saveBtn.disabled = false;
-  setStatus('Unsaved changes');
+  saveBtn.disabled = conflict; // saving would only hit the same 412
+  saveDraft();
+  if (!conflict) setStatus('Unsaved changes');
+}
+
+function showConflict(text) {
+  conflict = true;
+  conflictEl.hidden = false;
+  saveBtn.disabled = true;
+  setStatus(text, 'error');
+}
+
+function clearConflict() {
+  conflict = false;
+  conflictEl.hidden = true;
+}
+
+/* ---- draft -------------------------------------------------------------- */
+
+const DRAFT_KEY = 'acidup.admin.draft';
+
+function saveDraft() {
+  try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ etag, state })); } catch { /* storage off or full */ }
+}
+
+function takeDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+    return draft?.state ? draft : null;
+  } catch { return null; }
+}
+
+function dropDraft() {
+  try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
 }
 
 window.addEventListener('beforeunload', (event) => {
@@ -266,17 +314,48 @@ $('#add-group').addEventListener('click', () => {
 
 /* ---- load / save -------------------------------------------------------- */
 
-async function load() {
+async function fetchState() {
   const res = await api('GET', '/api/state');
-  if (!res.ok) { setStatus(`Could not load: ${await errorText(res)}`, 'error'); return; }
-  etag = res.headers.get('ETag');
-  state = await res.json();
-  dirty = false;
-  saveBtn.disabled = true;
+  if (!res.ok) { setStatus(`Could not load: ${await errorText(res)}`, 'error'); return null; }
+  const tag = res.headers.get('ETag');
+  if (!tag) {
+    // Without it every save would send If-Match: null and fail as a conflict.
+    setStatus('No ETag on /api/state (stripped by a proxy?). Saving will not work', 'error');
+  }
+  return { etag: tag, state: await res.json() };
+}
+
+async function render() {
   renderContent();
   await renderThemes();
   renderGroups();
-  setStatus('Loaded');
+}
+
+/* Replace the page with the server's copy, dropping local edits. */
+async function load() {
+  const latest = await fetchState();
+  if (!latest) return;
+  ({ etag, state } = latest);
+  dirty = false;
+  dropDraft();
+  clearConflict();
+  saveBtn.disabled = true;
+  await render();
+  if (etag) setStatus('Loaded');
+}
+
+/* First load: offer back unsaved edits from before a reload or crash. The
+   draft keeps the ETag it was based on, so a save still detects conflicts. */
+async function start() {
+  const draft = takeDraft();
+  if (!draft || !window.confirm('Restore the unsaved edits from your last visit to this tab?')) {
+    await load();
+    return;
+  }
+  ({ etag, state } = draft);
+  await render();
+  markDirty();
+  setStatus('Restored unsaved edits');
 }
 
 /* iconUrl is computed by the server; drop it so the saved file stays clean. */
@@ -290,26 +369,68 @@ function toPayload() {
   };
 }
 
-saveBtn.addEventListener('click', async () => {
+async function save() {
+  saving = true;
   saveBtn.disabled = true;
   setStatus('Saving…');
-  const res = await api('PUT', '/api/state', {
-    body: JSON.stringify(toPayload()),
-    headers: { 'Content-Type': 'application/json', 'If-Match': etag }
-  });
-  if (res.status === 412) {
-    setStatus('Changed elsewhere (another tab?). Reload and redo your edits; unsaved changes here will be lost', 'error');
-    saveBtn.disabled = false;
-    return;
+  try {
+    const res = await api('PUT', '/api/state', {
+      body: JSON.stringify(toPayload()),
+      headers: { 'Content-Type': 'application/json', 'If-Match': etag ?? '' }
+    });
+    if (res.status === 412) {
+      showConflict('Changed elsewhere (another tab?). Your edits are still here');
+      return;
+    }
+    if (!res.ok) {
+      setStatus(`Save failed: ${await errorText(res)}`, 'error');
+      saveBtn.disabled = false;
+      return;
+    }
+    etag = (await res.json()).etag;
+    dirty = false;
+    dropDraft();
+    clearConflict();
+    setStatus('Saved ✓ Reload the start page to see it', 'ok');
+  } finally {
+    saving = false;
   }
-  if (!res.ok) {
-    setStatus(`Save failed: ${await errorText(res)}`, 'error');
-    saveBtn.disabled = false;
-    return;
-  }
-  etag = (await res.json()).etag;
-  dirty = false;
-  setStatus('Saved ✓ Reload the start page to see it', 'ok');
+}
+
+saveBtn.addEventListener('click', save);
+
+/* Take the latest ETag, keep our state, save again: last writer wins, on purpose. */
+$('#overwrite').addEventListener('click', async () => {
+  const latest = await fetchState();
+  if (!latest) return;
+  etag = latest.etag;
+  await save();
 });
 
-load();
+$('#discard').addEventListener('click', () => {
+  if (window.confirm('Throw away your edits and load the latest saved version?')) load();
+});
+
+/* Coming back to the tab: has someone saved since we loaded? */
+let checking = false;
+async function recheck() {
+  if (document.visibilityState !== 'visible' || checking || saving || conflict || !state) return;
+  checking = true;
+  try {
+    const latest = await fetchState();
+    if (!latest?.etag || sameTag(latest.etag, etag)) return;
+    if (!dirty) {
+      ({ etag, state } = latest);
+      await render();
+      setStatus('Updated with changes saved elsewhere');
+    } else {
+      showConflict('Changed elsewhere while you were editing. Your edits are still here');
+    }
+  } finally {
+    checking = false;
+  }
+}
+document.addEventListener('visibilitychange', recheck);
+window.addEventListener('focus', recheck);
+
+start();

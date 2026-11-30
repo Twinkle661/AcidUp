@@ -133,7 +133,10 @@ func (s *server) getState(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) putState(w http.ResponseWriter, r *http.Request) {
-	ifMatch := r.Header.Get("If-Match")
+	// A compressing reverse proxy (nginx gzip, Caddy encode, Cloudflare) rewrites
+	// our ETag to W/"…", and the browser echoes that back. The tag is a hash of
+	// the stored file, so the weak form names the same version: drop the prefix.
+	ifMatch := strings.TrimPrefix(strings.TrimSpace(r.Header.Get("If-Match")), "W/")
 	if ifMatch == "" {
 		writeErr(w, http.StatusPreconditionRequired, "If-Match header required (send the ETag from GET /api/state)")
 		return

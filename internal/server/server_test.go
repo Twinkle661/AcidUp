@@ -192,3 +192,18 @@ func TestIconUploadAndServe(t *testing.T) {
 		t.Fatalf("html upload should be rejected: %d", rec.Code)
 	}
 }
+
+// A compressing reverse proxy (nginx gzip, Cloudflare, Caddy encode) turns the
+// strong ETag into W/"…" on the way out. The browser then sends that back.
+func TestPutStateAcceptsWeakenedETag(t *testing.T) {
+	h, _ := newTestServer(t, config.Auth{})
+	get := do(h, "GET", "/api/state", nil, nil)
+	etag := get.Header().Get("ETag")
+	var st store.State
+	json.Unmarshal(get.Body.Bytes(), &st)
+	body, _ := json.Marshal(st)
+
+	if rec := do(h, "PUT", "/api/state", body, map[string]string{"If-Match": "W/" + etag}); rec.Code != 200 {
+		t.Fatalf("weak etag: %d %s", rec.Code, rec.Body)
+	}
+}
