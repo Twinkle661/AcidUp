@@ -1,4 +1,4 @@
-# AcidUp deploy configuration. Copy to config.yaml (or config/config.yaml for compose).
+# AcidUp deploy configuration. Copy to config.yaml (next to compose.yaml when using Docker).
 # This file is only read by the service. Links, page copy and the active theme
 # are edited at /admin and stored in <data_dir>/state.json.
 #

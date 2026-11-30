@@ -1,6 +1,5 @@
 # local runtime
 /data/
-/config/
 config.yaml
 .env
 compose.yaml

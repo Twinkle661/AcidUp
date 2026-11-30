@@ -47,8 +47,8 @@ be set from the environment:
 Priority: **environment > `.env` > `config.yaml` > defaults.** The `.env`
 file is read from next to `config.yaml`, or from `$ACIDUP_ENV_FILE`. It
 supports `KEY=value`, `export`, quotes and comments, but not `${VAR}`
-expansion. `$ACIDUP_CONFIG` sets the config path (`/config/config.yaml` in the
-image).
+expansion. `$ACIDUP_CONFIG` sets the config path (default `./config.yaml`; in
+the image the working directory is `/`, so mount it at `/config.yaml`).
 
 ### Auth
 
