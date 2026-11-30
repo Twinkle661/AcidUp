@@ -39,7 +39,11 @@
     <section class="panel">
       <div class="panel-head">
         <h2>Links</h2>
-        <button id="add-group" class="button" type="button">+ Group</button>
+        <div class="row-actions">
+          <button id="sort-all" class="button" type="button" title="Sort the links inside every group by name, A→Z (group order is kept)">Sort all A→Z</button>
+          <button id="sort-groups" class="button" type="button" title="Sort the groups themselves by name, A→Z (click again to reverse)">Sort groups A→Z</button>
+          <button id="add-group" class="button" type="button">+ Group</button>
+        </div>
       </div>
       <div id="groups"></div>
     </section>
@@ -50,6 +54,7 @@
       <div class="group-head">
         <input class="group-name" type="text" aria-label="Group name" />
         <div class="row-actions">
+          <button type="button" data-act="group-sort" title="Sort links by name (click again to reverse)">A→Z</button>
           <button type="button" data-act="group-up" title="Move up">↑</button>
           <button type="button" data-act="group-down" title="Move down">↓</button>
           <button type="button" data-act="group-del" class="danger" title="Delete group">Delete</button>
