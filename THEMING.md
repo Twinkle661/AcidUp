@@ -84,7 +84,7 @@ change the layout.
 | `#scene` | background canvas |
 | `.grain` `.vignette` `.scan` | three full-screen decorative overlays (empty in core) |
 | `.shell` | foreground grid |
-| `.top-info` `.top-row` `.brand` `.brand-jp` `.brand-en` | header / brand |
+| `.top-info` `.top-row` `.brand` `.brand-jp` `.brand-en` | header / brand. `.brand` is an `<a>` to `/admin` |
 | `.hero-copy` `.eyebrow` `h1` `.top-meta` | hero copy |
 | `.dock` `.dock-head` `.dock-heading` `.dock-title` | link dock |
 | `.filters` `.filter-btn` `.filter-btn.is-active` | category tabs |

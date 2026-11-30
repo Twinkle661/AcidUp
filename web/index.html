@@ -49,10 +49,11 @@
   <div class="shell">
     <main class="top-info" aria-label="Acid welcome">
       <div class="top-row">
-        <div class="brand" aria-label="Acid brand">
-          <div class="brand-jp">{{.Content.BrandJP}}</div>
-          <div class="brand-en">{{.Content.BrandEN}}</div>
-        </div>
+        <!-- The brand doubles as the way into the editor. -->
+        <a class="brand" href="/admin" title="Edit links" aria-label="{{.Content.BrandJP}} — edit links">
+          <span class="brand-jp">{{.Content.BrandJP}}</span>
+          <span class="brand-en">{{.Content.BrandEN}}</span>
+        </a>
       </div>
 
       <section class="hero-copy" aria-labelledby="hero-title">
