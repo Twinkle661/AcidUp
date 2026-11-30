@@ -1,0 +1,107 @@
+# AcidUp
+
+A self-hosted start page: a WebGL background behind a scrolling link dock.
+It ships as one Go binary with everything embedded (page, three.js, fonts,
+the default theme), so it works fully offline. Links, page copy and the
+active theme are edited in the browser at `/admin`.
+
+## Quick start
+
+```sh
+mkdir config && cp config.example.yaml config/config.yaml   # optional
+cp compose.example.yaml compose.yaml
+docker compose up -d --build
+# → http://localhost:8080   editor: http://localhost:8080/admin
+```
+
+Without Docker: `go run ./cmd/acidup`, which writes data to `./data`.
+
+On first start, with no `state.json` yet, the service writes the built-in
+seed (`seed/`). To bring over links from the old static site instead:
+
+```sh
+acidup import -links /path/to/old/site/acid-links     # add -force to overwrite
+# in compose:
+docker compose run --rm -v /path/to/old/site:/old:ro acidup import -links /old/acid-links
+```
+
+The import keeps the `_index.json` order, appends files that `_index.json`
+forgot, skips files it lists that are missing, and copies local icons.
+
+## Configuration
+
+`config.yaml` is the deploy config, written by hand and only read by the
+service. See [`config.example.yaml`](config.example.yaml). Each value can also
+be set from the environment:
+
+| yaml | env | default |
+|------|-----|---------|
+| `listen` | `ACIDUP_LISTEN` | `:8080` |
+| `data_dir` | `ACIDUP_DATA_DIR` | `./data` (`/data` in the image) |
+| `auth.enabled` | `ACIDUP_AUTH_ENABLED` | `false` |
+| `auth.username` | `ACIDUP_USERNAME` | |
+| `auth.password` | `ACIDUP_PASSWORD` | |
+| `favicon.fetch` | | `true` |
+
+Priority: **environment > `.env` > `config.yaml` > defaults.** The `.env`
+file is read from next to `config.yaml`, or from `$ACIDUP_ENV_FILE`. It
+supports `KEY=value`, `export`, quotes and comments, but not `${VAR}`
+expansion. `$ACIDUP_CONFIG` sets the config path (`/config/config.yaml` in the
+image).
+
+### Auth
+
+HTTP Basic, off by default. When on, it protects `/admin` and every write
+(`PUT`/`POST`). The page and `GET /api/*` stay public. Use it behind HTTPS
+(Cloudflare Tunnel, a reverse proxy). Basic credentials are sent with every
+request. The service refuses to start if auth is enabled without a username
+and password.
+
+Login methods plug in through `internal/auth.Authenticator`. `auth.mode` is
+reserved for a future cookie/session method.
+
+> ⚠️ With `favicon.fetch` on, the server requests the URLs in your links. If
+> auth is off **and** the service is reachable from the internet, anyone can
+> make it fetch arbitrary URLs. Keep auth on in that case, or turn fetching off.
+
+## Data directory
+
+```
+data/
+├── state.json      links, page copy, active theme (written atomically by the service)
+├── icons/          uploaded icons (content-addressed) + auto/ fetched favicons
+└── themes/         optional: your own themes (see THEMING.md)
+```
+
+It is all plain files, so back it up with restic or similar. The image runs as
+uid 65532. A bind-mounted `data/` must be writable by that uid.
+
+## Icons
+
+Each link's icon is chosen in this order:
+
+1. The icon set in `/admin`: an uploaded file or an image URL.
+2. A favicon the server fetched and cached (`apple-touch-icon`, then `<link rel=icon>`, then `/favicon.ico`).
+3. Nothing.
+
+Because the server does the fetching, favicons work for hosts on your LAN that
+public favicon services cannot reach.
+
+## Caching
+
+The page, `/core/` and themes are served with `Cache-Control: no-cache` plus
+an ETag. The browser revalidates on every load (a cheap 304), so edits and
+upgrades show up on the next refresh. Paths that never change, `/vendor/<lib>@<version>/`
+and uploaded icons, are cached as immutable. API responses use `no-store`.
+
+## Development
+
+```sh
+go test ./...
+go run ./cmd/acidup            # http://localhost:8080
+scripts/vendor-three.sh        # re-vendor three.js (needs npm)
+```
+
+Layout: `cmd/acidup` (entry point), `internal/{config,store,auth,icons,themes,server}`,
+`web/` (core page and admin), `themes/` (built-in themes), `vendor/`, `seed/`.
+`References/` holds earlier prototypes and is not served.

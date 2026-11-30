@@ -1,0 +1,20 @@
+# AcidUp deploy configuration. Copy to config.yaml (or config/config.yaml for compose).
+# This file is only read by the service. Links, page copy and the active theme
+# are edited at /admin and stored in <data_dir>/state.json.
+#
+# Every value can also come from an environment variable; priority is
+#   environment  >  .env (next to this file)  >  this file  >  defaults
+
+listen: ":8080"          # ACIDUP_LISTEN
+data_dir: ./data         # ACIDUP_DATA_DIR
+
+auth:
+  enabled: false         # ACIDUP_AUTH_ENABLED — protects /admin and all writes
+  mode: basic            # reserved for future login methods; only "basic" today
+  username: admin        # ACIDUP_USERNAME
+  password: ""           # ACIDUP_PASSWORD — plain text; prefer putting it in .env
+
+favicon:
+  # Fetch favicons for links without a manual icon. The server requests the
+  # URLs in your links, so keep auth enabled if the page is reachable publicly.
+  fetch: true

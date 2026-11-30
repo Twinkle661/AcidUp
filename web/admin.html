@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+  AcidUp admin — plain editor for state.json.
+  Deliberately no WebGL and no theme: it should keep working whatever the
+  start page looks like. All logic is in /core/admin.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcidUp · Admin</title>
+  <link rel="stylesheet" href="/core/admin.css" />
+</head>
+<body>
+  <header class="bar">
+    <h1>AcidUp admin</h1>
+    <div class="bar-actions">
+      <span id="status" role="status" aria-live="polite"></span>
+      <a href="/" class="button ghost">Open start page</a>
+      <button id="save" class="button primary" type="button" disabled>Save</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Theme</h2>
+      <label class="field">
+        <span>Active theme</span>
+        <select id="theme"></select>
+      </label>
+      <p class="hint">Takes effect when you reload the start page after saving. Put your own themes in <code>data/themes/&lt;id&gt;/</code>; see THEMING.md.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Page copy</h2>
+      <div class="grid" id="content"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Links</h2>
+        <button id="add-group" class="button" type="button">+ Group</button>
+      </div>
+      <div id="groups"></div>
+    </section>
+  </main>
+
+  <template id="group-tpl">
+    <article class="group">
+      <div class="group-head">
+        <input class="group-name" type="text" aria-label="Group name" />
+        <div class="row-actions">
+          <button type="button" data-act="group-up" title="Move up">↑</button>
+          <button type="button" data-act="group-down" title="Move down">↓</button>
+          <button type="button" data-act="group-del" class="danger" title="Delete group">Delete</button>
+        </div>
+      </div>
+      <ol class="links"></ol>
+      <button type="button" class="button small" data-act="link-add">+ Link</button>
+    </article>
+  </template>
+
+  <template id="link-tpl">
+    <li class="link">
+      <div class="icon-cell">
+        <img class="icon-preview" alt="" />
+      </div>
+      <input class="link-name" type="text" placeholder="Name" aria-label="Name" />
+      <input class="link-url" type="url" placeholder="https://…" aria-label="URL" />
+      <div class="icon-edit">
+        <input class="link-icon" type="text" placeholder="Icon URL · empty = auto" aria-label="Icon" />
+        <label class="button small upload">Upload<input type="file" accept="image/*" hidden /></label>
+      </div>
+      <div class="row-actions">
+        <select class="link-move" aria-label="Move to group" title="Move to group"></select>
+        <button type="button" data-act="link-up" title="Move up">↑</button>
+        <button type="button" data-act="link-down" title="Move down">↓</button>
+        <button type="button" data-act="link-del" class="danger" title="Delete">✕</button>
+      </div>
+    </li>
+  </template>
+
+  <script type="module" src="/core/admin.js"></script>
+</body>
+</html>

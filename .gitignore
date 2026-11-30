@@ -1,0 +1,10 @@
+# local runtime
+/data/
+/config/
+config.yaml
+.env
+compose.yaml
+/acidup
+
+# macOS
+.DS_Store

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Welcome</title>
+<style>
+  /* ============================================================
+     Prototype start page. Links are edited in the LINKS array in the
+     <script> at the bottom of this file.
+     ============================================================ */
+
+  :root{
+    --ink: #f4f2ff;
+    --ink-dim: rgba(244,242,255,0.55);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{
+    height:100%;
+    background:#05040a;              /* fallback colour before the goo renders */
+    overflow:hidden;
+    font-family: "Space Grotesk", ui-sans-serif, system-ui,
+                 -apple-system, "Helvetica Neue", "PingFang SC", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* three.js goo canvas: full screen, bottom layer */
+  #goo{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+    z-index:0;
+  }
+
+  /* content layer */
+  .stage{
+    position:relative;
+    z-index:2;
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding: clamp(28px, 6vw, 90px);
+    /* pointer parallax applies to this layer, driven by CSS variables */
+    transform: translate3d(calc(var(--px,0) * 14px), calc(var(--py,0) * 14px), 0);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    will-change: transform;
+  }
+
+  .head{
+    margin-bottom: clamp(22px, 3.5vw, 40px);
+    max-width: 900px;
+  }
+  .wordmark{
+    font-size: clamp(13px, 1.2vw, 15px);
+    letter-spacing: .42em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    text-shadow: 0 1px 10px rgba(0,0,0,.6);
+    display:flex; align-items:center; gap:12px;
+  }
+  .wordmark::before{
+    content:"";
+    width: 26px; height:1px;
+    background: linear-gradient(90deg, transparent, rgba(244,242,255,.7));
+  }
+  .title{
+    margin-top: 14px;
+    font-size: clamp(38px, 7vw, 92px);
+    font-weight: 500;
+    line-height: .95;
+    letter-spacing: -0.03em;
+    text-shadow: 0 2px 40px rgba(0,0,0,.55);
+  }
+  .title em{
+    font-style: normal;
+    /* a touch of iridescence on the title, echoing the background */
+    background: linear-gradient(100deg,#8ff6ff,#c39bff 40%,#ff8fe0 70%,#b6ff6b);
+    -webkit-background-clip:text; background-clip:text;
+    color: transparent;
+  }
+  .sub{
+    margin-top: 12px;
+    font-size: clamp(13px, 1.4vw, 16px);
+    color: var(--ink-dim);
+    letter-spacing: .02em;
+    text-shadow: 0 1px 12px rgba(0,0,0,.6);
+  }
+
+  /* link grid */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 16px;
+    max-width: 1180px;
+  }
+
+  /* glass widget: square corners · 95% transparent · 1px blur · no border · edges drawn with shadows */
+  .tile{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap: 26px;
+    min-height: 116px;
+    padding: 18px 20px 16px;
+    text-decoration:none;
+    color: var(--ink);
+
+    background: rgba(255,255,255,0.05);        /* ≈95% transparent */
+    -webkit-backdrop-filter: blur(1px);        /* slight 1px blur */
+    backdrop-filter: blur(1px);
+    border: none;                               /* no border */
+    border-radius: 0;                           /* square corners */
+    /* "border shadow": outer shadow gives depth, inset 1px draws the glass edge instead of a border */
+    box-shadow:
+      0 12px 40px rgba(0,0,0,0.40),
+      0 2px 10px rgba(0,0,0,0.28),
+      inset 0 1px 0 rgba(255,255,255,0.34),
+      inset 0 0 0 1px rgba(255,255,255,0.07);
+
+    transition:
+      transform .28s cubic-bezier(.2,.8,.2,1),
+      background .28s ease,
+      box-shadow .28s ease;
+    will-change: transform;
+  }
+  .tile:hover,
+  .tile:focus-visible{
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.09);
+    box-shadow:
+      0 22px 66px rgba(0,0,0,0.46),
+      0 0 26px rgba(170,130,255,0.28),
+      inset 0 1px 0 rgba(255,255,255,0.5),
+      inset 0 0 0 1px rgba(255,255,255,0.12);
+    outline: none;
+  }
+  .tile:focus-visible{
+    box-shadow:
+      0 22px 66px rgba(0,0,0,0.46),
+      0 0 0 2px rgba(180,240,255,0.7),
+      inset 0 1px 0 rgba(255,255,255,0.5),
+      inset 0 0 0 1px rgba(255,255,255,0.14);
+  }
+
+  .tile .mono{
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    width: 40px; height: 40px;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(255,255,255,0.06);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+    text-shadow: 0 1px 6px rgba(0,0,0,.5);
+  }
+  .tile .name{
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    text-shadow: 0 1px 10px rgba(0,0,0,.55);
+  }
+  .tile .host{
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--ink-dim);
+    letter-spacing: .02em;
+    text-shadow: 0 1px 8px rgba(0,0,0,.5);
+    white-space: nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  /* very narrow screens */
+  @media (max-width: 480px){
+    .grid{ grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap:12px; }
+    .tile{ min-height: 100px; }
+  }
+
+  /* respect the system reduced-motion preference */
+  @media (prefers-reduced-motion: reduce){
+    .stage, .tile{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="goo"></canvas>
+
+  <main class="stage" id="stage">
+    <header class="head">
+      <div class="wordmark">Acyd&nbsp;·&nbsp;home</div>
+      <h1 class="title">Welcome <em>back</em>.</h1>
+      <p class="sub" id="sub">The goo is ready · pick a door</p>
+    </header>
+    <nav class="grid" id="grid" aria-label="Quick links"></nav>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+  /* ============================================================
+     Edit links here.
+     Each entry: { name: label, url: "full URL including https://" }
+     Add or remove rows freely; the grid lays itself out.
+     ============================================================ */
+  const LINKS = [
+    { name: "Gmail",        url: "https://mail.google.com" },
+    { name: "Calendar",     url: "https://calendar.google.com" },
+    { name: "GitHub",       url: "https://github.com" },
+    { name: "Claude",       url: "https://claude.ai" },
+    { name: "Paperless",    url: "https://paperless.example.com" },   // ← your self-hosted address
+    { name: "Filebrowser",  url: "https://files.example.com" },       // ← same
+    { name: "PhilPapers",   url: "https://philpapers.org" },
+    { name: "arXiv",        url: "https://arxiv.org" },
+    { name: "YouTube",      url: "https://youtube.com" },
+    { name: "Notion",       url: "https://notion.so" },
+    { name: "ChatGPT",      url: "https://chatgpt.com" },
+  ];
+
+  /* ---------- render link widgets ---------- */
+  (function buildTiles(){
+    const grid = document.getElementById('grid');
+    const frag = document.createDocumentFragment();
+    for (const item of LINKS){
+      let host = item.url;
+      try { host = new URL(item.url).hostname.replace(/^www\./,''); } catch(e){}
+      const a = document.createElement('a');
+      a.className = 'tile';
+      a.href = item.url;
+      a.setAttribute('aria-label', item.name);
+      const mono = document.createElement('div');
+      mono.className = 'mono';
+      mono.textContent = (item.name.trim()[0] || '·').toUpperCase();
+      const meta = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'name'; name.textContent = item.name;
+      const h = document.createElement('div');
+      h.className = 'host'; h.textContent = host;
+      meta.appendChild(name); meta.appendChild(h);
+      a.appendChild(mono); a.appendChild(meta);
+      frag.appendChild(a);
+    }
+    grid.appendChild(frag);
+  })();
+
+  /* ---------- three.js 3D acid polygon tunnel ---------- */
+  const canvas = document.getElementById('goo');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setClearColor(0x05040a, 1);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
+  camera.position.set(0, 0, 3);
+
+  // ---- tunnel parameters (tweak the feel here) ----
+  const SIDES    = 6;      // polygon sides: 6 = hexagon; 3/4/5/8 also work
+  const STATIONS = 48;     // how many "stations" (layers) along the depth
+  const SPACING  = 1.0;    // spacing between layers
+  const RINGS    = [       // concentric rings of nested polygons per station
+    { r: 3.6, rot: 0.00, ho: 0.00 },
+    { r: 2.5, rot: Math.PI / SIDES, ho: 0.13 },   // rotated half a step, interleaved
+    { r: 1.5, rot: 0.00, ho: 0.26 },
+  ];
+
+  // pack every edge of every ring into one LineSegments geometry
+  const positions = [];
+  const aRing = [], aAng = [], aHo = [];
+  for (let i = 0; i < STATIONS; i++){
+    for (let c = 0; c < RINGS.length; c++){
+      const { r, rot, ho } = RINGS[c];
+      for (let k = 0; k < SIDES; k++){
+        const a0 = rot + (k     / SIDES) * Math.PI * 2;
+        const a1 = rot + ((k+1) / SIDES) * Math.PI * 2;
+        // the two endpoints of an edge
+        positions.push(Math.cos(a0)*r, Math.sin(a0)*r, 0,
+                       Math.cos(a1)*r, Math.sin(a1)*r, 0);
+        aRing.push(i, i);
+        aAng.push(k / SIDES, (k+1) / SIDES);
+        aHo.push(ho, ho);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('a_ring',   new THREE.Float32BufferAttribute(aRing, 1));
+  geo.setAttribute('a_ang',    new THREE.Float32BufferAttribute(aAng, 1));
+  geo.setAttribute('a_ho',     new THREE.Float32BufferAttribute(aHo, 1));
+
+  const uniforms = {
+    u_time:    { value: 0 },
+    u_mouse:   { value: new THREE.Vector2(0, 0) },
+    u_count:   { value: STATIONS },
+    u_spacing: { value: SPACING },
+    u_speed:   { value: 0.45 },   // ← forward flow speed (smaller = slower)
+    u_twist:   { value: 0.10 },   // ← tunnel twist strength
+  };
+
+  const vert = `
+    uniform float u_time, u_count, u_spacing, u_speed, u_twist;
+    uniform vec2  u_mouse;
+    attribute float a_ring;
+    attribute float a_ang;
+    attribute float a_ho;
+    varying float v_depth;
+    varying float v_ang;
+    varying float v_ho;
+    void main(){
+      float total = u_count * u_spacing;
+      // layers sit along -Z, flow toward the camera over time, and wrap back to the far end
+      float z = a_ring * u_spacing - mod(u_time * u_speed, u_spacing);
+      z = mod(z, total);
+      float depth01 = z / total;          // 0 = near, 1 = far
+      // slow twist with depth → nested hexagon spiral
+      float tw = z * u_twist + u_time * 0.025;
+      float ca = cos(tw), sa = sin(tw);
+      vec2 xy = vec2(position.x*ca - position.y*sa,
+                     position.x*sa + position.y*ca);
+      // pointer parallax: farther layers shift more, like looking around in 3D
+      xy += u_mouse * depth01 * 2.6;
+      vec3 pos = vec3(xy, -z);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+      v_depth = depth01;
+      v_ang   = a_ang;
+      v_ho    = a_ho;
+    }
+  `;
+
+  const frag = `
+    precision highp float;
+    uniform float u_time;
+    varying float v_depth;
+    varying float v_ang;
+    varying float v_ho;
+    // oil-film iridescent palette (iridescent acid)
+    vec3 palette(float t){
+      return 0.5 + 0.5*cos(6.28318*(vec3(1.0)*t + vec3(0.00, 0.34, 0.62)));
+    }
+    void main(){
+      float hue = v_ang*0.6 + v_depth*1.5 + v_ho + u_time*0.012;
+      vec3 col = palette(hue);
+      // fade to black far away (hides the loop seam) and fade out as layers pass the camera
+      float far  = smoothstep(1.0, 0.42, v_depth);
+      float near = smoothstep(0.0, 0.05, v_depth);
+      float a = far * near;
+      col *= 0.9;
+      gl_FragColor = vec4(col, a);
+    }
+  `;
+
+  const material = new THREE.ShaderMaterial({
+    uniforms, vertexShader: vert, fragmentShader: frag,
+    transparent: true,
+    depthWrite: false,
+    depthTest:  false,
+    blending:   THREE.AdditiveBlending,   // additive → neon glow, converging into an acid light core
+  });
+  const tunnel = new THREE.LineSegments(geo, material);
+  scene.add(tunnel);
+
+  function resize(){
+    const w = window.innerWidth, hgt = window.innerHeight;
+    renderer.setSize(w, hgt, false);
+    camera.aspect = w / hgt;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // pointer tracking: feeds shader parallax and content-layer parallax, both smoothed
+  const target = { x: 0.5, y: 0.5 };
+  const cur    = { x: 0.5, y: 0.5 };
+  const stage  = document.getElementById('stage');
+
+  function onMove(clientX, clientY){
+    target.x = clientX / window.innerWidth;
+    target.y = 1.0 - clientY / window.innerHeight;
+  }
+  window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+  window.addEventListener('touchmove', e => {
+    if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clock  = new THREE.Clock();
+
+  function tick(){
+    const dt = clock.getDelta();
+    cur.x += (target.x - cur.x) * 0.06;
+    cur.y += (target.y - cur.y) * 0.06;
+    // the shader wants pointer coordinates in -1..1
+    uniforms.u_mouse.value.set((cur.x - 0.5) * 2.0, (cur.y - 0.5) * 2.0);
+
+    // content-layer parallax (unchanged from the original, keeps the widget feel)
+    stage.style.setProperty('--px', (0.5 - target.x).toFixed(4));
+    stage.style.setProperty('--py', (target.y - 0.5).toFixed(4));
+
+    uniforms.u_time.value += reduce ? dt * 0.3 : dt;
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  tick();
+  </script>
+</body>
+</html>

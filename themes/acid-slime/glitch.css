@@ -1,0 +1,225 @@
+/*
+  Experimental glitch accents.
+  ---------------------------------------------------------------------------
+  Kept separate from theme.css so the whole effect pass can be disabled by
+  removing "glitch.css" from "styles" in theme.json.
+*/
+
+:root {
+  --glitch-cyan: rgba(5, 217, 232, 0.9);
+  --glitch-pink: rgba(255, 45, 149, 0.85);
+  --glitch-lime: rgba(198, 255, 0, 0.82);
+}
+
+/*
+  Top-info and meta share one restrained signal effect: a thin drifting scan
+  fragment across the top region plus small text-shadow breaks on the meta line.
+*/
+.top-info {
+  isolation: isolate;
+  position: relative;
+}
+
+.top-info > * {
+  position: relative;
+  z-index: 1;
+}
+
+.top-info::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0 12%, var(--glitch-cyan) 13%, transparent 15% 54%, var(--glitch-pink) 55%, transparent 57%),
+    linear-gradient(180deg, transparent 0 47%, rgba(255,255,255,0.12) 48%, transparent 49%);
+  background-size: 160% 1px, 100% 100%;
+  background-position: -120% 18%, 0 0;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: topSignalTear 7.2s steps(1, end) infinite;
+}
+
+.top-meta span {
+  display: inline-block;
+  animation: metaSignalJitter 5.8s steps(1, end) infinite;
+}
+
+/*
+  H1 gets its own heavier title-only glitch. The base title stays readable; the
+  animation only throws brief chromatic offsets and clipped-looking jumps.
+*/
+h1 {
+  animation: titleGlitchPulse 6.4s steps(1, end) infinite;
+}
+
+/*
+  Filters and ticker tiles share a hover/focus interference pass. It is tied to
+  interaction states so the dock keeps its calmer default reading.
+*/
+.filter-btn,
+.link-tile {
+  position: relative;
+  overflow: hidden;
+}
+
+.filter-btn::after,
+.link-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0 8%, var(--glitch-pink) 9% 11%, transparent 12% 46%, var(--glitch-cyan) 47% 50%, transparent 51% 100%),
+    repeating-linear-gradient(180deg, transparent 0 6px, rgba(198,255,0,0.22) 7px, transparent 8px 13px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(0);
+}
+
+.filter-btn:hover::after,
+.filter-btn:focus-visible::after,
+.filter-btn.is-active::after,
+.link-tile:hover::before,
+.link-tile:focus-visible::before {
+  animation: dockHoverGlitch 620ms steps(2, end) both;
+}
+
+.filter-btn:hover,
+.filter-btn:focus-visible,
+.filter-btn.is-active {
+  text-shadow:
+    2px 0 var(--glitch-pink),
+    -2px 0 var(--glitch-cyan);
+}
+
+.link-tile:hover .tile-name,
+.link-tile:focus-visible .tile-name {
+  text-shadow:
+    2px 0 var(--glitch-pink),
+    -2px 0 var(--glitch-cyan);
+}
+
+@keyframes topSignalTear {
+  0%, 72%, 100% {
+    opacity: 0;
+    background-position: -120% 18%, 0 0;
+    transform: none;
+  }
+  73% {
+    opacity: 0.5;
+    background-position: -8% 18%, 0 0;
+    transform: translateX(-1px);
+  }
+  74% {
+    opacity: 0.18;
+    background-position: 42% 64%, 0 0;
+    transform: translateX(2px);
+  }
+  75% {
+    opacity: 0.42;
+    background-position: 108% 38%, 0 0;
+    transform: none;
+  }
+}
+
+@keyframes metaSignalJitter {
+  0%, 64%, 100% {
+    opacity: 1;
+    text-shadow: none;
+    transform: none;
+  }
+  65% {
+    opacity: 0.76;
+    text-shadow: 2px 0 var(--glitch-pink), -2px 0 var(--glitch-cyan);
+    transform: translateX(1px);
+  }
+  66% {
+    opacity: 1;
+    text-shadow: -1px 0 var(--glitch-lime), 1px 0 var(--glitch-pink);
+    transform: translateX(-1px);
+  }
+  67% {
+    opacity: 0.88;
+    text-shadow: none;
+    transform: none;
+  }
+}
+
+@keyframes titleGlitchPulse {
+  0%, 58%, 100% {
+    filter: none;
+    text-shadow: 1px 1px var(--color-secondary), -1px -1px var(--color-purple);
+    transform: none;
+  }
+  59% {
+    filter: contrast(1.28) saturate(1.35);
+    text-shadow:
+      3px 0 var(--glitch-pink),
+      -3px 0 var(--glitch-cyan),
+      0 0 18px rgba(198,255,0,0.18);
+    transform: translateX(2px) skewX(-2deg);
+  }
+  60% {
+    filter: contrast(1.1);
+    text-shadow:
+      -4px 0 var(--glitch-cyan),
+      2px 1px var(--glitch-pink),
+      0 0 12px rgba(255,255,255,0.12);
+    transform: translateX(-2px) skewX(1deg);
+  }
+  61% {
+    filter: none;
+    text-shadow: 1px 1px var(--color-secondary), -1px -1px var(--color-purple);
+    transform: none;
+  }
+}
+
+@keyframes dockHoverGlitch {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+  12% {
+    opacity: 0.78;
+    clip-path: inset(12% 0 72% 0);
+    transform: translateX(-3px);
+  }
+  24% {
+    opacity: 0.22;
+    clip-path: inset(68% 0 18% 0);
+    transform: translateX(4px);
+  }
+  38% {
+    opacity: 0.72;
+    clip-path: inset(38% 0 44% 0);
+    transform: translateX(-5px) skewX(6deg);
+  }
+  52% {
+    opacity: 0.18;
+    clip-path: inset(4% 0 86% 0);
+    transform: translateX(2px);
+  }
+  68% {
+    opacity: 0.54;
+    clip-path: inset(78% 0 8% 0);
+    transform: translateX(5px) skewX(-5deg);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-info::after,
+  .top-meta span,
+  h1,
+  .filter-btn::after,
+  .link-tile::before {
+    animation: none !important;
+  }
+}

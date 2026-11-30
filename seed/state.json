@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "theme": "acid-slime",
+  "content": {
+    "pageTitle": "Acyd Start",
+    "brandJp": "スーパ=スッポイ",
+    "brandEn": "mix drinks · change lives",
+    "eyebrow": "Drift into the Acyd",
+    "title": "Welcome, Master",
+    "meta": "SIGNAL ▚ 58.008 // LIQUID CHROME",
+    "dockTitle": "アシッドリンク"
+  },
+  "groups": [
+    {
+      "name": "Cloud",
+      "links": [
+        {
+          "name": "Hetzner",
+          "url": "https://console.hetzner.com/"
+        },
+        {
+          "name": "Cloudflare",
+          "url": "https://dash.cloudflare.com/"
+        }
+      ]
+    },
+    {
+      "name": "AI",
+      "links": [
+        {
+          "name": "Claude",
+          "url": "https://claude.ai/"
+        },
+        {
+          "name": "OpenRouter",
+          "url": "https://openrouter.ai/"
+        }
+      ]
+    },
+    {
+      "name": "Reading",
+      "links": [
+        {
+          "name": "Wikipedia",
+          "url": "https://www.wikipedia.org/"
+        },
+        {
+          "name": "arXiv",
+          "url": "https://arxiv.org/"
+        },
+        {
+          "name": "Hacker News",
+          "url": "https://news.ycombinator.com/"
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "links": [
+        {
+          "name": "YouTube",
+          "url": "https://www.youtube.com/"
+        },
+        {
+          "name": "Apple Music",
+          "url": "https://music.apple.com/"
+        }
+      ]
+    },
+    {
+      "name": "Coding",
+      "links": [
+        {
+          "name": "GitHub",
+          "url": "https://github.com/"
+        },
+        {
+          "name": "Docker Hub",
+          "url": "https://hub.docker.com/"
+        },
+        {
+          "name": "NixOS Search",
+          "url": "https://search.nixos.org/packages"
+        },
+        {
+          "name": "LinuxServer.io",
+          "url": "https://www.linuxserver.io/"
+        }
+      ]
+    },
+    {
+      "name": "Self-host",
+      "links": [
+        {
+          "name": "Paperless",
+          "url": "https://paperless.example.com",
+          "icon": "/icons/80db9d26ae11539d78993eeae84e7a08.jpg"
+        },
+        {
+          "name": "code-server",
+          "url": "https://code.example.com",
+          "icon": "/icons/b38ee01b052c52b64fb651b71bdcba9a.jpg"
+        },
+        {
+          "name": "Nextcloud",
+          "url": "https://nextcloud.example.com",
+          "icon": "/icons/eb652d2a280186bdb2811090929df1af.webp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!--
+  Acid Room Welcome — page shell (Go html/template, rendered per request)
+  ---------------------------------------------------------------------------
+  Layers:
+  - Content: the copy below and the links, both from state.json (edit at /admin).
+  - Skin:    the active theme's stylesheets, injected below core.css.
+  - Layout:  this markup + /core/dock.js (the ticker). Fixed for now; its class
+             names are the contract themes style against (see THEMING.md).
+  The background is the theme's JS module, mounted on canvas#scene by
+  /core/theme.js. Switching theme = save in /admin, then reload.
+-->
+<html lang="en" data-theme="{{.ThemeID}}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{.Content.PageTitle}}</title>
+
+  <link rel="stylesheet" href="/core/core.css" />
+  {{- range .Styles}}
+  <link rel="stylesheet" href="{{.}}" />
+  {{- end}}
+
+  <!--
+    Bare "three" specifiers resolve to the vendored copy, so the page works
+    offline. A theme can still import any other URL directly.
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three@0.166.1/build/three.module.js",
+        "three/addons/": "/vendor/three@0.166.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#dock">Skip to links</a>
+
+  <canvas id="scene" aria-hidden="true"
+          data-module="{{.Background}}"
+          data-params="{{.Params}}"></canvas>
+
+  <!-- Decorative overlays; each theme decides whether and how they show. -->
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scan" aria-hidden="true"></div>
+
+  <div class="shell">
+    <main class="top-info" aria-label="Acid welcome">
+      <div class="top-row">
+        <div class="brand" aria-label="Acid brand">
+          <div class="brand-jp">{{.Content.BrandJP}}</div>
+          <div class="brand-en">{{.Content.BrandEN}}</div>
+        </div>
+      </div>
+
+      <section class="hero-copy" aria-labelledby="hero-title">
+        <p class="eyebrow">{{.Content.Eyebrow}}</p>
+        <h1 id="hero-title">{{.Content.Title}}</h1>
+        <div class="top-meta">
+          <span>{{.Content.Meta}}</span>
+        </div>
+      </section>
+    </main>
+
+    <section class="dock" id="dock" aria-labelledby="dock-title">
+      <div class="dock-head">
+        <div class="dock-heading">
+          <div>
+            <h2 class="dock-title" id="dock-title">{{.Content.DockTitle}}</h2>
+          </div>
+        </div>
+        <div class="filters" role="tablist" aria-label="Link categories"></div>
+      </div>
+
+      <div class="ticker-wrap">
+        <nav class="ticker ticker-a" aria-label="Pinned websites row one"></nav>
+        <nav class="ticker ticker-b" aria-label="Pinned websites row two"></nav>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/core/theme.js"></script>
+  <script type="module" src="/core/dock.js"></script>
+</body>
+</html>

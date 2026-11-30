@@ -1,0 +1,7 @@
+{
+  "name": "Acid Slime",
+  "background": "background.js",
+  "styles": ["theme.css", "glitch.css"],
+  "layout": "ticker",
+  "params": {}
+}
