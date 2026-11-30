@@ -103,5 +103,6 @@ scripts/vendor-three.sh        # re-vendor three.js (needs npm)
 ```
 
 Layout: `cmd/acidup` (entry point), `internal/{config,store,auth,icons,themes,server}`,
-`web/` (core page and admin), `themes/` (built-in themes), `vendor/`, `seed/`.
+`web/` (core page and admin), `themes/` (built-in themes), `third_party/`
+(browser libraries, served at `/vendor/`), `seed/`.
 `References/` holds earlier prototypes and is not served.

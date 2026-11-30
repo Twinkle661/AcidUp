@@ -9,7 +9,7 @@ import (
 	"io/fs"
 )
 
-//go:embed web vendor themes seed
+//go:embed web third_party themes seed
 var files embed.FS
 
 func sub(dir string) fs.FS {
@@ -23,8 +23,11 @@ func sub(dir string) fs.FS {
 // Web is the core front-end: page templates, core CSS/JS, admin page.
 func Web() fs.FS { return sub("web") }
 
-// Vendor holds third-party browser libraries (three.js and friends).
-func Vendor() fs.FS { return sub("vendor") }
+// Vendor holds third-party browser libraries (three.js and friends), served at /vendor/.
+//
+// The directory is not called vendor/: at a module root that name switches
+// `go build` into Go-module vendoring mode.
+func Vendor() fs.FS { return sub("third_party") }
 
 // Themes holds the built-in themes, one directory per theme.
 func Themes() fs.FS { return sub("themes") }

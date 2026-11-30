@@ -8,7 +8,7 @@ set -euo pipefail
 
 VERSION="${1:-0.166.1}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEST="$ROOT/vendor/three@$VERSION"
+DEST="$ROOT/third_party/three@$VERSION"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
