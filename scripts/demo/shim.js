@@ -1,20 +1,44 @@
 /*
-  Static demo only: stands in for the service's /api/*.
-  Edits are kept in sessionStorage, so the start page shows what you changed in
-  /admin, in this tab, until it is closed. Nothing is sent anywhere.
+  Static site only: stands in for the service's /api/*.
+  Edits are kept in this browser's localStorage, so the page can be used as a
+  real start page without hosting anything. People may rely on what is stored
+  under KEY: a change to the shape of state.json must still read old copies.
 */
 (() => {
   const BASE = '__BASE__';
-  const KEY = 'acidup.demo';
+  const KEY = 'acidup.state';
   const realFetch = window.fetch.bind(window);
 
   const stored = () => {
-    try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; }
+    try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
   };
   const seed = async (name) => (await realFetch(`${BASE}/api/${name}.json`)).json();
   const reply = (status, body, headers = {}) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
   const originOf = (url) => { try { return new URL(url).origin; } catch { return ''; } };
+
+  /*
+    Asks the browser not to evict the data when it runs low on space. Firefox
+    asks the user; Chrome and Safari decide by themselves. Called on save, so
+    any prompt comes right after something worth keeping.
+  */
+  async function keepStorage() {
+    try { return await navigator.storage.persisted() || await navigator.storage.persist(); }
+    catch { return false; }
+  }
+
+  /*
+    There is no server to find favicons, so the browser asks the site itself,
+    not a third-party icon service. Only public https sites: an icon on a home
+    network is blocked, or makes the browser ask for local network access.
+  */
+  function siteIcon(url) {
+    try {
+      const { protocol, hostname, origin } = new URL(url);
+      const local = !/\.[a-z][a-z0-9-]*$/i.test(hostname) || /\.(local|lan|internal|home|arpa|test)$/i.test(hostname);
+      return protocol === 'https:' && !local ? `${origin}/favicon.ico` : '';
+    } catch { return ''; }
+  }
 
   /* The service checks more; this covers what is easy to run into. */
   function problem(state) {
@@ -28,12 +52,14 @@
     return '';
   }
 
-  /* Like GET /api/state: iconUrl is the manual icon, else the known favicon. */
+  /* Like GET /api/state: iconUrl is the manual icon, else the known favicon, else the site's own. */
   async function getState() {
     const original = await seed('state');
     const current = stored() ?? { tag: '"seed"', state: original };
     const favicons = new Map(original.groups.flatMap((g) => g.links).map((l) => [originOf(l.url), l.icon ? '' : l.iconUrl]));
-    for (const link of current.state.groups.flatMap((g) => g.links)) link.iconUrl = link.icon || favicons.get(originOf(link.url));
+    for (const link of current.state.groups.flatMap((g) => g.links)) {
+      link.iconUrl = link.icon || favicons.get(originOf(link.url)) || siteIcon(link.url);
+    }
     return current;
   }
 
@@ -49,8 +75,9 @@
       const why = problem(state);
       if (why) return reply(422, { error: why });
       const tag = `"${Date.now()}"`;
-      try { sessionStorage.setItem(KEY, JSON.stringify({ tag, state })); }
-      catch { return reply(507, { error: 'this demo keeps everything in the browser and is out of space' }); }
+      try { localStorage.setItem(KEY, JSON.stringify({ tag, state })); }
+      catch { return reply(507, { error: 'this browser has no room for it, or blocks storage. Smaller icons may help' }); }
+      keepStorage().then(showNote);
       return reply(200, { etag: tag }, { ETag: tag });
     }
     if (name === 'icons' && method === 'POST') {
@@ -72,11 +99,19 @@
     return api(pathname.slice(prefix.length), (init.method ?? 'GET').toUpperCase(), init);
   };
 
+  const note = document.createElement('p');
+  note.style.cssText = 'padding: 8px 30px; background: var(--panel); border-bottom: 1px solid var(--line)';
+
+  function showNote(kept) {
+    note.textContent = 'Your links are saved in this browser only. '
+      + (stored() && !kept ? 'It may clear them if it runs low on space or you stay away for long. ' : '')
+      + 'Clearing site data deletes them. To back up or move them, copy everything under Text.';
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     if (document.querySelector('#groups-view')) {
-      const note = document.createElement('p');
-      note.textContent = 'This is a demo. Your changes stay in this tab, and nothing is sent anywhere.';
-      note.style.cssText = 'padding: 8px 30px; background: var(--panel); border-bottom: 1px solid var(--line)';
+      showNote(true);
+      navigator.storage?.persisted?.().then(showNote, () => showNote(false));
       document.querySelector('.bar').after(note);
       return;
     }
