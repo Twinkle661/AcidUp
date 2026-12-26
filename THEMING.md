@@ -109,5 +109,13 @@ change the layout.
 | `html.no-background` | set when the background failed |
 | `html[data-theme="<id>"]` | the active theme id |
 
+`.brand`, `.filter-btn` and `.link-tile` shrink slightly while pressed. Core
+does this with the `scale` property, so your own `transform` still applies.
+Style `:active` to add to it, after your `:hover` rules, or set `scale: none`
+to turn it off. If you set `transition` on these, include `scale`, or it snaps.
+While pressed, core uses `.brand::after`, `.filter-btn::before` and
+`.link-tile::after` to keep the hit area full size, so decorate the other
+pseudo-element.
+
 Phone layout switches at `max-width: 640px`. Tile widths are measured by the
 dock script at runtime, so changing `--tile-width` or padding is safe.

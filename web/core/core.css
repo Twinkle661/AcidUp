@@ -343,6 +343,43 @@ h1 {
 }
 
 /*
+  Press feedback, on by default for every theme. It uses the separate `scale`
+  property, so a theme's own `transform` (a hover lift, say) is not lost.
+  Going down is quick; letting go uses the element's normal transition.
+*/
+.brand,
+.filter-btn,
+.link-tile {
+  position: relative;
+  transition: scale var(--transition-interactive);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.brand:hover,
+.brand:focus-visible { color: var(--color-primary); }
+
+.brand:active,
+.filter-btn:active,
+.link-tile:active {
+  scale: 0.97;
+  transition-duration: 60ms;
+  overflow: visible; /* lets the hit area below reach outside */
+}
+
+/*
+  The shrinking edge would slide out from under a pointer near it, and the
+  browser then drops the click. This keeps the pressed hit area full size.
+  6px stays inside the 8px gap between neighbours.
+*/
+.brand:active::after,
+.filter-btn:active::before,
+.link-tile:active::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+/*
   Phone: the marquee becomes a static launcher. Tabs still scroll sideways,
   links scroll vertically under the thumb.
 */
@@ -443,5 +480,8 @@ h1 {
     transition-duration: 0.01ms !important;
   }
   body { overflow: auto; }
+  .brand:active,
+  .filter-btn:active,
+  .link-tile:active { scale: none; }
   .scan { display: none; }
 }

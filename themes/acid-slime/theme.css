@@ -85,11 +85,40 @@
 
 /* ---- Level 2: hero ----------------------------------------------------- */
 
+.brand {
+  transition:
+    transform var(--transition-interactive),
+    scale var(--transition-interactive);
+}
+
+/* The brand opens /admin: hover pulls its colour split apart, a press shuts it. */
+.brand:hover .brand-jp,
+.brand:focus-visible .brand-jp {
+  text-shadow: 4px 2px var(--color-secondary), -4px -2px var(--color-purple);
+}
+
+.brand:hover .brand-en,
+.brand:focus-visible .brand-en {
+  color: var(--color-primary-hover);
+  opacity: 1;
+}
+
+.brand:active { transform: translateY(1px); }
+
+.brand:active .brand-jp {
+  color: var(--color-primary-hover);
+  text-shadow: 0 0 var(--color-secondary), 0 0 var(--color-purple);
+  transition-duration: 60ms;
+}
+
 .brand-jp {
   color: var(--color-primary);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-shadow: 2px 1px var(--color-secondary), -2px -1px var(--color-purple);
+  transition:
+    color var(--transition-interactive),
+    text-shadow var(--transition-interactive);
 }
 
 .brand-en {
@@ -98,6 +127,7 @@
   opacity: 0.85;
   padding-left: 3px;
   text-transform: uppercase;
+  transition: color var(--transition-interactive), opacity var(--transition-interactive);
 }
 
 .eyebrow {
@@ -159,20 +189,40 @@ h1 {
   box-shadow: inset 0 0 0 1px rgba(5, 217, 232, 0.08);
   transition:
     transform var(--transition-interactive),
+    scale var(--transition-interactive),
     color var(--transition-interactive),
     background var(--transition-interactive),
     box-shadow var(--transition-interactive);
 }
 
-/* Hover, focus and selected share one look so mouse and keyboard feel identical. */
+/* Hover and focus share one look so mouse and keyboard feel identical. */
 .filter-btn:hover,
-.filter-btn:focus-visible,
-.filter-btn.is-active {
+.filter-btn:focus-visible {
   transform: translateY(-2px);
   background: rgba(5,217,232,0.08);
   box-shadow:
     inset 0 0 0 1px rgba(255,45,149,0.16),
     0 0 24px rgba(5,217,232,0.14);
+}
+
+/* Selected sits flat with a lime underline, so a click visibly changes the tab. */
+.filter-btn.is-active {
+  transform: none;
+  background: rgba(5,217,232,0.16);
+  box-shadow:
+    inset 0 -2px 0 var(--color-primary-hover),
+    inset 0 0 0 1px rgba(5,217,232,0.2),
+    0 0 24px rgba(5,217,232,0.14);
+}
+
+/* Pressed: sinks, and the outer glow turns inward. */
+.filter-btn:active {
+  transform: translateY(1px);
+  color: var(--color-primary-hover);
+  background: rgba(255,45,149,0.18);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,45,149,0.4),
+    inset 0 0 16px rgba(255,45,149,0.3);
 }
 
 .link-tile {
@@ -185,6 +235,7 @@ h1 {
     0 0 26px rgba(123,47,255,0.1);
   transition:
     transform var(--transition-interactive),
+    scale var(--transition-interactive),
     background var(--transition-interactive),
     color var(--transition-interactive),
     box-shadow var(--transition-interactive);
@@ -205,6 +256,16 @@ h1 {
   .link-tile:focus-visible { transform: translateY(-2px); }
 }
 
+/* Same press as the tabs. After the lift above, so it wins. */
+.link-tile:active {
+  transform: translateY(1px);
+  background: rgba(255,45,149,0.2);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(255,45,149,0.4),
+    inset 0 0 22px rgba(255,45,149,0.28);
+}
+
 .tile-icon-frame {
   background: rgba(5, 217, 232, 0.1);
   box-shadow: inset 0 0 0 1px rgba(255,45,149,0.1);
@@ -219,6 +280,23 @@ h1 {
 .link-tile:focus-visible .tile-arrow {
   transform: translate(2px, -2px);
   color: var(--color-primary);
+}
+
+.link-tile:active .tile-arrow {
+  transform: none;
+  color: var(--color-primary-hover);
+  transition-duration: 60ms;
+}
+
+/* Reduced motion keeps the colour changes and drops the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .brand:active,
+  .filter-btn:hover,
+  .filter-btn:focus-visible,
+  .filter-btn:active,
+  .link-tile:hover,
+  .link-tile:focus-visible,
+  .link-tile:active { transform: none; }
 }
 
 /* ---- phone ------------------------------------------------------------- */
