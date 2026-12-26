@@ -224,6 +224,9 @@ mobileQuery.addEventListener('change', (event) => {
   renderTicker();
 });
 
+/* iOS Safari only applies :active on touch when a touch listener exists. */
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 tickerWrap.addEventListener('pointerenter', () => { hoverSlow = true; });
 tickerWrap.addEventListener('pointerleave', () => { hoverSlow = false; });
 

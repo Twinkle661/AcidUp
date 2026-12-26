@@ -101,6 +101,37 @@ h1 {
     -2px 0 var(--glitch-cyan);
 }
 
+/* A press cuts the interference; it plays once more on release. */
+.filter-btn:active::after,
+.link-tile:active::before { animation: none; }
+
+/* One short burst on the brand, the way into the editor. */
+.brand:hover .brand-jp,
+.brand:focus-visible .brand-jp {
+  animation: brandGlitch 420ms steps(1, end);
+}
+
+.brand:active .brand-jp { animation: none; }
+
+@keyframes brandGlitch {
+  0% {
+    text-shadow: 6px 0 var(--glitch-pink), -6px 0 var(--glitch-cyan);
+    transform: translateX(3px) skewX(-6deg);
+  }
+  25% {
+    text-shadow: -5px 0 var(--glitch-lime), 4px 1px var(--glitch-pink);
+    transform: translateX(-3px) skewX(4deg);
+  }
+  50% {
+    text-shadow: 3px 0 var(--glitch-pink), -3px 0 var(--glitch-cyan);
+    transform: translateX(1px);
+  }
+  75% {
+    text-shadow: 4px 2px var(--color-secondary), -4px -2px var(--color-purple);
+    transform: none;
+  }
+}
+
 @keyframes topSignalTear {
   0%, 72%, 100% {
     opacity: 0;
@@ -218,6 +249,7 @@ h1 {
   .top-info::after,
   .top-meta span,
   h1,
+  .brand .brand-jp,
   .filter-btn::after,
   .link-tile::before {
     animation: none !important;
