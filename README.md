@@ -1,8 +1,12 @@
 # AcidUp
 
-A self-hosted start page: a WebGL background behind a scrolling link dock.
+A self-hosted start page: your links in a dock, on top of a WebGL background.
 
-[![The start page with the built-in Acid Slime theme: a wireframe head in a neon tunnel, above a dock of links](docs/preview.webp)](https://twinkle661.github.io/AcidUp/)
+[![Acid Slime: a wireframe head in a neon tunnel, above two rows of links](docs/acid-slime.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-slime)
+
+| [![Acid Citrus: printed citrus slices on yellow, above a vending machine with a bottle for each link](docs/acid-citrus.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-citrus) | [![pH 7.4: a swim ring in an empty pool hall, a giant stone face at the windows, links floating on the water](docs/ph74.webp)](https://twinkle661.github.io/AcidUp/?preview=ph74) |
+|:--:|:--:|
+| Acid Citrus | pH 7.4 |
 
 **[Live demo](https://twinkle661.github.io/AcidUp/)** · [editor](https://twinkle661.github.io/AcidUp/admin/)
 
@@ -10,10 +14,14 @@ It ships as one Go binary with everything embedded (page, three.js, fonts,
 the built-in themes), so it works fully offline. Links, page copy and the
 active theme are edited in the browser at `/admin`.
 
-Three themes are built in: **Acid Slime**, a neon tunnel above a scrolling dock,
-**Acid Citrus**, printed fruit above a soda machine, and **pH 7.4**, an empty
-swimming pool with links floating on it. To make your own, see
-[THEMING.md](THEMING.md).
+Three themes are built in; click a picture to try one:
+
+- **Acid Slime**, the default: a neon tunnel above scrolling rows of links.
+- **Acid Citrus**: printed fruit above a soda machine.
+- **pH 7.4**: an empty swimming pool with the links floating on it. The heaviest
+  of the three to draw.
+
+To make your own, see [THEMING.md](THEMING.md).
 
 ## Use it without hosting
 
