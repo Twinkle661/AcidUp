@@ -195,23 +195,14 @@ h1 {
     box-shadow var(--transition-interactive);
 }
 
-/* Hover and focus share one look so mouse and keyboard feel identical. */
+/* Hover, focus and selected share one look so mouse and keyboard feel identical. */
 .filter-btn:hover,
-.filter-btn:focus-visible {
+.filter-btn:focus-visible,
+.filter-btn.is-active {
   transform: translateY(-2px);
   background: rgba(5,217,232,0.08);
   box-shadow:
     inset 0 0 0 1px rgba(255,45,149,0.16),
-    0 0 24px rgba(5,217,232,0.14);
-}
-
-/* Selected sits flat with a lime underline, so a click visibly changes the tab. */
-.filter-btn.is-active {
-  transform: none;
-  background: rgba(5,217,232,0.16);
-  box-shadow:
-    inset 0 -2px 0 var(--color-primary-hover),
-    inset 0 0 0 1px rgba(5,217,232,0.2),
     0 0 24px rgba(5,217,232,0.14);
 }
 
@@ -293,6 +284,7 @@ h1 {
   .brand:active,
   .filter-btn:hover,
   .filter-btn:focus-visible,
+  .filter-btn.is-active,
   .filter-btn:active,
   .link-tile:hover,
   .link-tile:focus-visible,
