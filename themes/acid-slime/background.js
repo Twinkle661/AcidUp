@@ -601,37 +601,25 @@ export function mount(canvas, { baseUrl }) {
 
   /*
     David glitch scheduler.
-    The shader can glitch continuously, but the page feels better when the bust is
-    mostly calm and only catches a short random signal tear every few seconds.
+    Mostly calm; every now and then the bust plays Quake's first flicker light
+    style once, ten letters a second: m is steady, later letters tear harder.
+    The page's lettering plays its own in glitch.css, so they never line up.
   */
-  const acidModelGlitch = {
-    nextAt: 3 + Math.random() * 5,
-    startedAt: -1,
-    duration: 0.7,
-    seed: Math.random() * 1000
-  };
-
-  function triggerAcidModelGlitch(elapsed) {
-    acidModelGlitch.startedAt = elapsed;
-    acidModelGlitch.duration = 0.55 + Math.random() * 0.55;
-    acidModelGlitch.seed = Math.random() * 1000;
-    acidModelGlitch.nextAt = elapsed + acidModelGlitch.duration + 6 + Math.random() * 10;
-    acidModelUniforms.uGlitchSeed.value = acidModelGlitch.seed;
-  }
+  const FLICKER = 'mmnmmommommnonmmonqnmmo';
+  const acidModelGlitch = { startsAt: 3 + Math.random() * 5, letter: -1 };
 
   function updateAcidModelGlitch(elapsed) {
-    if (elapsed >= acidModelGlitch.nextAt) {
-      triggerAcidModelGlitch(elapsed);
-    }
+    const letter = Math.floor((elapsed - acidModelGlitch.startsAt) * 10);
+    if (letter < 0 || letter === acidModelGlitch.letter) return;
+    acidModelGlitch.letter = letter;
 
-    const age = elapsed - acidModelGlitch.startedAt;
-    if (age < 0 || age > acidModelGlitch.duration) {
+    if (letter >= FLICKER.length) {
       acidModelUniforms.uGlitch.value = 0;
+      acidModelGlitch.startsAt = elapsed + 6 + Math.random() * 8;
       return;
     }
-
-    const phase = age / acidModelGlitch.duration;
-    acidModelUniforms.uGlitch.value = Math.pow(Math.sin(phase * Math.PI), 1.8);
+    acidModelUniforms.uGlitch.value = (FLICKER.charCodeAt(letter) - 109) / 4; /* m = 109: 0, q: 1 */
+    acidModelUniforms.uGlitchSeed.value = Math.random() * 1000; /* tear somewhere else each time */
   }
 
   /*
@@ -645,9 +633,10 @@ export function mount(canvas, { baseUrl }) {
     /* Keep David's material uniforms alive even if broader scene motion is reduced. */
     acidModelUniforms.uTime.value = elapsed;
     acidModelUniforms.uPointer.value.set(pointer.x, pointer.y);
-    updateAcidModelGlitch(elapsed);
 
     if (!reduceMotion) {
+      updateAcidModelGlitch(elapsed);
+
       /* Exponential smoothing toward pointer targets. Smaller factors = slower, silkier motion. */
       current.x += (target.x - current.x) * 0.032;
       current.y += (target.y - current.y) * 0.032;
