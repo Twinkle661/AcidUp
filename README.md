@@ -10,10 +10,15 @@ It ships as one Go binary with everything embedded (page, three.js, fonts,
 the default theme), so it works fully offline. Links, page copy and the
 active theme are edited in the browser at `/admin`.
 
-## Demo
+## Use it without hosting
 
 The [live demo](https://twinkle661.github.io/AcidUp/) is the real page and
-editor without the service behind them: your edits stay in your browser tab.
+editor without the service behind them, and you can keep it as your start page.
+Your edits are saved in your browser: there is no account and no sync, and
+clearing the site's data deletes them. For a backup, copy everything under
+*Text* in the [editor](https://twinkle661.github.io/AcidUp/admin/). The same
+text can be pasted into a self-hosted copy later, once you remove any `icon=…`
+that does not start with `http`; upload those icons again there.
 
 To try the real thing with throwaway data, which is gone when you stop it:
 
