@@ -1,21 +1,58 @@
 # AcidUp
 
 A self-hosted start page: a WebGL background behind a scrolling link dock.
+
+![The start page with the built-in Acid Slime theme: a wireframe head in a neon tunnel, above a dock of links](docs/preview.webp)
+
 It ships as one Go binary with everything embedded (page, three.js, fonts,
 the default theme), so it works fully offline. Links, page copy and the
 active theme are edited in the browser at `/admin`.
 
-## Quick start
+## Demo
+
+![The dock scrolling, then filtered to one group](docs/demo.webp)
+
+Try it with throwaway data. Nothing is kept after you stop it:
 
 ```sh
-cp config.example.yaml config.yaml      # must exist before `up` (see compose.example.yaml)
-cp .env.example .env                    # optional, then uncomment its line in compose.yaml
-cp compose.example.yaml compose.yaml
-docker compose up -d --build
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/twinkle661/acidup
 # → http://localhost:8080   editor: http://localhost:8080/admin
 ```
 
-Without Docker: `go run ./cmd/acidup`, which writes data to `./data`.
+## Install
+
+Copy [`compose.example.yaml`](compose.example.yaml) to `compose.yaml`, then:
+
+```sh
+docker compose up -d
+```
+
+That is all it needs. The defaults have auth off, so read [Auth](#auth) before
+making it reachable by anyone else.
+
+To upgrade: `docker compose pull && docker compose up -d`.
+
+### Image
+
+`ghcr.io/twinkle661/acidup`, for `linux/amd64` and `linux/arm64`.
+
+| tag | what it is |
+|-----|------------|
+| `latest` | the current `main` |
+| `sha-<commit>` | one exact commit |
+| `1.2.3`, `1.2` | releases, from git tags like `v1.2.3` |
+
+While the package is private, log in first with a token that has `read:packages`:
+`docker login ghcr.io -u <github user>`.
+
+### From source
+
+```sh
+go run ./cmd/acidup              # writes data to ./data
+docker build -t acidup .         # or `build: .` in compose.yaml
+```
+
+### First start
 
 On first start, with no `state.json` yet, the service writes the built-in
 seed (`seed/`). To bring over links from the old static site instead:

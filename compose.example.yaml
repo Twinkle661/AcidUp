@@ -1,24 +1,36 @@
-# Copy to compose.yaml, and config.example.yaml to config.yaml, then adjust.
+# Copy to compose.yaml and run `docker compose up -d`. Nothing else is needed:
+# without a config file the service listens on :8080, keeps its data in /data
+# and has auth off.
 services:
   acidup:
-    build: .
+    # latest follows main. Pin a version (:1.2.3) or a commit (:sha-abc1234)
+    # to upgrade only when you choose to.
+    image: ghcr.io/twinkle661/acidup:latest
+    # Or build from a checkout of the repo, instead of the line above:
+    # build: .
     container_name: acidup
     restart: unless-stopped
     # The image runs as 1000:100. Set this if your files belong to someone else
     # (the data directory or volume must be writable by this uid).
     # user: "1000:100"
     ports:
+      # This publishes the port on every interface, with auth off. To keep it
+      # to this machine (a reverse proxy or tunnel on the host), use
+      # "127.0.0.1:8080:8080".
       - "8080:8080"
     volumes:
       - acidup-data:/data                       # state.json, icons/, optional themes/
-      # The host file must exist before `up`: if it is missing, Docker creates
-      # an empty directory in its place and the service refuses to start.
-      - ./config.yaml:/config.yaml:ro
-      # Optional. The same .env also feeds compose's own ${VAR} substitution.
-      # - ./.env:/.env:ro
-    # Or pass single variables through instead of mounting .env:
+      # Optional config file. It must exist on the host before `up`: if it is
+      # missing, Docker creates an empty directory in its place and the service
+      # refuses to start.
+      # - ./config.yaml:/config.yaml:ro
+    # Turn this on if anyone else can reach the page: it protects /admin and all
+    # writes. Put ACIDUP_PASSWORD=... in a .env file next to this one; compose
+    # stops with this message when it is missing.
     # environment:
-    #   ACIDUP_PASSWORD: ${ACIDUP_PASSWORD}
+    #   ACIDUP_AUTH_ENABLED: "true"
+    #   ACIDUP_USERNAME: admin
+    #   ACIDUP_PASSWORD: ${ACIDUP_PASSWORD:?set ACIDUP_PASSWORD in .env}
 
 volumes:
   acidup-data:

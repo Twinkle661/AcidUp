@@ -1,4 +1,6 @@
 .git
+.github
+docs
 data
 config.yaml
 .env

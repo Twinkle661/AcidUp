@@ -1,11 +1,13 @@
 # syntax=docker/dockerfile:1
 
-FROM golang:1.24-alpine AS build
+# Builds on the host platform and cross-compiles, so multi-arch needs no emulation.
+FROM --platform=$BUILDPLATFORM golang:1.24-alpine AS build
+ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/acidup ./cmd/acidup \
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/acidup ./cmd/acidup \
  && mkdir -p /out/data
 
 # static: no libc needed (CGO off); includes CA certificates for favicon fetching.
