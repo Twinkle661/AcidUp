@@ -1,9 +1,8 @@
 /*
   Acid Citrus — skin
   ---------------------------------------------------------------------------
-  Loaded after /core/core.css and /core/vending.css.
+  Loaded after /core/core.css and dock.css, which holds the vending machine.
   Three inks (yellow, fluorescent pink, blue) on paper. Flat: no blur, no glow.
-  The dock is a soda machine; its artwork is in assets/.
 */
 
 @font-face { /* Latin and kana only; other characters fall back to a system font */
@@ -67,20 +66,6 @@
   --dock-bg: var(--blue);
   --radius-tile: 999px;
   --radius-icon: 50%;
-
-  --vend-ink-1: var(--yellow);
-  --vend-ink-2: var(--pale-pink);
-  --vend-ink-3: #ffffff;
-  --vend-ink-4: var(--orange);
-  --vend-line: var(--blue);
-  --vend-label: var(--paper);
-  --vend-belt-a: var(--blue);
-  --vend-belt-b: var(--pale-pink);
-  --vend-tray: var(--pink);
-  --vend-lamp: var(--blue);
-  --vend-lamp-on: var(--pink);
-  --vend-fizz: #fffbf0, #ff7fae, #ffe20a, #8fa2ff;
-  --vend-fizz-glass: #ff8a3c, #ff7fae, #f2c400, #8fa2ff;
 }
 
 :focus-visible { outline-color: var(--pink); }
@@ -121,7 +106,7 @@ h1 {
   font-weight: 500;
 }
 
-/* ---- Level 2: dock ----------------------------------------------------- */
+/* ---- Level 2: title and tabs ----------------------------------------------------- */
 
 .dock-title { color: var(--yellow); }
 
@@ -137,116 +122,6 @@ h1 {
 .filter-btn:hover,
 .filter-btn:focus-visible { background: var(--paper); color: var(--blue); }
 .filter-btn.is-active { background: var(--pale-pink); box-shadow: none; color: var(--blue); }
-
-@media (min-width: 641px) {
-  /*
-    Not quite opaque on purpose. Behind a fully opaque dock, Chromium's software
-    compositor drops the wrong part of the background canvas.
-  */
-  .dock { background: #1c2f9cfe; }
-
-  .filter-btn { font-size: 0.875rem; }
-
-  /* awning */
-  .dock::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 22px;
-    background:
-      linear-gradient(var(--pink) 0 8px, transparent 0),
-      radial-gradient(circle at 14px 8px, var(--pink) 13.5px, transparent 14px) 0 0 / 56px 100%,
-      radial-gradient(circle at 42px 8px, var(--paper) 13.5px, transparent 14px) 0 0 / 56px 100%;
-  }
-
-  /* halftone, denser to the right */
-  .dock::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 24px 0 0;
-    background: radial-gradient(circle, #4a63de 2.6px, transparent 3px) 0 0 / 9px 9px;
-    mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.25), #000 92%);
-    -webkit-mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.25), #000 92%);
-    pointer-events: none;
-  }
-
-  /* the awning is the lid of the soda */
-  .vend-fizz { clip-path: inset(22px 0 0); }
-
-  .vend-case { background: var(--paper); }
-
-  /* rubber curtains at both ends of the belt */
-  .vend-case::before,
-  .vend-case::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    left: 0;
-    width: 24px;
-    height: 172px;
-    background: repeating-linear-gradient(90deg, var(--blue) 0 6px, var(--pink) 6px 8px);
-    pointer-events: none;
-  }
-
-  .vend-case::after { right: 0; left: auto; }
-
-  .vend-name { font-weight: 900; }
-  .vend-slot:hover .vend-tag,
-  .vend-slot:focus-visible .vend-tag { background: var(--yellow); }
-
-  .vend-display { background: #0b1247; color: var(--yellow); }
-  .vend-display:empty::before { content: "いらっしゃいませ"; }
-
-  /* two slices on the rim of the window, turning slowly */
-  .vend-rim {
-    right: 250px;
-    bottom: -1rem;
-    width: 400px;
-    height: 92px;
-    overflow: hidden;
-  }
-
-  .vend-rim::before,
-  .vend-rim::after {
-    content: "";
-    position: absolute;
-    background: url("./assets/lemon.svg") center / 100%;
-    animation: turn 48s linear infinite;
-  }
-
-  .vend-rim::before { left: 10px; bottom: -80px; width: 160px; height: 160px; }
-
-  .vend-rim::after {
-    left: 144px;
-    bottom: -52px;
-    width: 104px;
-    height: 104px;
-    background-image: url("./assets/grapefruit.svg");
-    animation: turn 34s linear infinite reverse;
-  }
-
-  @keyframes turn { to { transform: rotate(360deg); } }
-
-  /* "extra fizzy"; outlined, so it needs no font */
-  .vend-badge {
-    top: -46px;
-    right: 262px;
-    width: 118px;
-    height: 118px;
-    background: url("./assets/badge.svg") center / 100%;
-    transform: rotate(-11deg);
-  }
-}
-
-/* Make room for the tabs. */
-@media (max-width: 1420px) {
-  .vend-badge { display: none; }
-  .vend-rim { width: 250px; }
-}
-
-@media (max-width: 1260px) { .vend-rim { display: none; } }
 
 /* ---- phone: core's launcher -------------------------------------------- */
 

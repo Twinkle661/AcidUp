@@ -21,7 +21,7 @@ func TestBuiltinThemesAreComplete(t *testing.T) {
 			t.Errorf("%s: theme.json does not load", d.Name())
 			continue
 		}
-		for _, name := range append([]string{theme.Manifest.Background}, theme.Manifest.Styles...) {
+		for _, name := range append([]string{theme.Manifest.Background, theme.Manifest.Dock}, theme.Manifest.Styles...) {
 			if name == "" {
 				continue
 			}

@@ -1,7 +1,7 @@
 /*
   AcidUp core stylesheet — layout only
   ---------------------------------------------------------------------------
-  This file owns structure: where the hero and dock sit, the ticker geometry,
+  This file owns structure: where the hero and dock sit, tabs and link tiles,
   the phone launcher, reduced-motion behaviour. It ships with neutral defaults
   for every design token so the page is usable with no theme at all.
 
@@ -188,8 +188,8 @@ h1 {
 }
 
 /*
-  Dock: a fixed viewport-relative height keeps the ticker maths predictable;
-  the script only moves links horizontally.
+  Dock: title and tabs, then whatever the theme's dock.js adds. The height is
+  fixed and viewport-relative; a theme may change it.
 */
 .dock {
   min-height: 220px;
@@ -256,26 +256,22 @@ h1 {
   color: var(--color-primary);
 }
 
-/* The edge mask hides the wrap point of the duplicated list. */
-.ticker-wrap {
-  z-index: 1;
+/* A plain grid of links: core's own dock, and what phones get. */
+.launcher {
   display: grid;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  align-content: center;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));
   gap: var(--space-2);
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent 0, black 7%, black 93%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, black 7%, black 93%, transparent 100%);
+  align-content: start;
+  min-height: 0;
+  max-height: 60vh;
+  padding: 2px clamp(var(--space-4), 1.2vw, var(--space-8)) var(--space-3);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
 }
 
-/* JS updates transform only: no layout work per frame. */
-.ticker {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding-inline: var(--space-4);
-  will-change: transform;
-}
+.launcher[hidden] { display: none; }
 
 .link-tile {
   flex: 0 0 var(--tile-width);
@@ -380,8 +376,7 @@ h1 {
 }
 
 /*
-  Phone: the marquee becomes a static launcher. Tabs still scroll sideways,
-  links scroll vertically under the thumb.
+  Phone: tabs scroll sideways, the launcher scrolls vertically under the thumb.
 */
 @media (max-width: 640px) {
   .shell {
@@ -430,35 +425,15 @@ h1 {
 
   .filter-btn { min-height: 38px; }
 
-  .ticker-wrap {
+  .launcher {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: none;
-    align-content: start;
-    align-items: start;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
+    max-height: none;
+    padding: 0 0 var(--space-3);
     overscroll-behavior-x: none;
-    overscroll-behavior-y: contain;
     touch-action: pan-y;
-    scrollbar-width: thin;
     mask-image: linear-gradient(180deg, black 0, black calc(100% - 22px), transparent 100%);
     -webkit-mask-image: linear-gradient(180deg, black 0, black calc(100% - 22px), transparent 100%);
   }
-
-  .ticker {
-    display: grid;
-    grid-template-columns: 1fr;
-    align-content: start;
-    align-items: stretch;
-    gap: var(--space-2);
-    padding-inline: 0;
-    padding-bottom: var(--space-3);
-    transform: none !important;
-    will-change: auto;
-  }
-
-  .ticker:empty { display: none; }
 
   .link-tile {
     flex: none;

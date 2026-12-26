@@ -5,9 +5,8 @@
   Layers:
   - Content: the copy below and the links, both from state.json (edit at /admin).
   - Skin:    the active theme's stylesheets, injected below core.css.
-  - Layout:  the dock, picked by the theme: "ticker" (/core/dock.js) or
-             "vending" (/core/vending.js + vending.css). The class names here
-             are the contract themes style against (see THEMING.md).
+  - Dock:    the theme's JS module, given the links by /core/dock.js. Without
+             one, core shows a plain grid of links.
   The background is the theme's JS module, mounted on canvas#scene by
   /core/theme.js. Switching theme = save in /admin, then reload.
 -->
@@ -18,9 +17,6 @@
   <title>{{.Content.PageTitle}}</title>
 
   <link rel="stylesheet" href="/core/core.css" />
-  {{- if eq .Layout "vending"}}
-  <link rel="stylesheet" href="/core/vending.css" />
-  {{- end}}
   {{- range .Styles}}
   <link rel="stylesheet" href="{{.}}" />
   {{- end}}
@@ -69,7 +65,9 @@
       </section>
     </main>
 
-    <section class="dock" id="dock" aria-labelledby="dock-title">
+    <!-- The theme's dock.js fills this. -->
+    <section class="dock" id="dock" aria-labelledby="dock-title"
+             data-module="{{.Dock}}" data-params="{{.Params}}">
       <div class="dock-head">
         <div class="dock-heading">
           <div>
@@ -77,35 +75,11 @@
           </div>
         </div>
         <div class="filters" role="tablist" aria-label="Link categories"></div>
-        {{- if eq .Layout "vending"}}
-        <!-- Decorative and empty in core, like .grain; a theme decides. -->
-        <div class="vend-rim" aria-hidden="true"></div>
-        <div class="vend-badge" aria-hidden="true"></div>
-        <div class="vend-display" aria-hidden="true"></div>
-        {{- end}}
-      </div>
-
-      {{- if eq .Layout "vending"}}
-      <canvas class="vend-fizz" aria-hidden="true"></canvas>
-      <nav class="vend-case" aria-label="Pinned websites">
-        <canvas class="vend-glass" aria-hidden="true"></canvas>
-        <div class="vend-train"><span class="vend-belt" aria-hidden="true"></span></div>
-      </nav>
-      {{- end}}
-
-      <!-- The ticker. In the vending layout it is only the phone launcher. -->
-      <div class="ticker-wrap">
-        <nav class="ticker ticker-a" aria-label="Pinned websites row one"></nav>
-        <nav class="ticker ticker-b" aria-label="Pinned websites row two"></nav>
       </div>
     </section>
   </div>
 
   <script type="module" src="/core/theme.js"></script>
-  {{- if eq .Layout "vending"}}
-  <script type="module" src="/core/vending.js"></script>
-  {{- else}}
   <script type="module" src="/core/dock.js"></script>
-  {{- end}}
 </body>
 </html>

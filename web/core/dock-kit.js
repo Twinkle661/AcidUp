@@ -1,27 +1,15 @@
 /*
-  Shared by the dock layouts (dock.js, vending.js)
+  Parts for a theme's dock
   ---------------------------------------------------------------------------
-  Loads the links, builds a link tile, and builds the category tabs.
+  Optional helpers: a theme's dock.js may import what it needs from
+  '/core/dock-kit.js' or build everything itself. Nothing here runs on its own.
 
   Everything is built with DOM APIs (textContent / setAttribute), never
   innerHTML, because link names and URLs are editable from the browser.
 */
 
-/* Links flattened with their group name, plus group names in state.json order. */
-export async function loadLinks() {
-  try {
-    const res = await fetch('/api/state', { cache: 'no-store' });
-    if (!res.ok) throw new Error(`GET /api/state: HTTP ${res.status}`);
-    const state = await res.json();
-    return {
-      groups: state.groups.map((group) => group.name),
-      links: state.groups.flatMap((group) => (group.links || []).map((link) => ({ ...link, group: group.name })))
-    };
-  } catch (error) {
-    console.error('dock: could not load links', error);
-    return { groups: [], links: [] };
-  }
-}
+/* The width at which core.css switches to the phone page. */
+export const phoneQuery = matchMedia('(max-width: 640px)');
 
 /* Compact hostname for tile metadata; malformed URLs fall back to the raw string. */
 export const domainFromUrl = (url) => {
@@ -56,8 +44,7 @@ function arrowIcon() {
 }
 
 /*
-  One link tile. The whole tile is the link; contents stay compact so the dock
-  behaves like a slim two-row launcher. iconUrl is resolved server-side
+  One link tile. The whole tile is the link. iconUrl is resolved server-side
   (manual icon, else fetched favicon); without one the frame stays empty.
 */
 export function makeTile(item) {
@@ -106,4 +93,17 @@ export function renderFilters(container, groups, onPick) {
     onPick(button.dataset.filter);
   }));
   container.replaceChildren(...buttons);
+}
+
+/*
+  A plain grid of tiles that scrolls: what phones get, and core's own dock.
+  Returns show(links); show(null) hides it.
+*/
+export function addLauncher(dock) {
+  const launcher = el('nav', { class: 'launcher', 'aria-label': 'Pinned websites', hidden: '' });
+  dock.append(launcher);
+  return (links) => {
+    launcher.hidden = !links;
+    launcher.replaceChildren(...(links ?? []).map(makeTile));
+  };
 }

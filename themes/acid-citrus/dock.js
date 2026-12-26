@@ -1,5 +1,5 @@
 /*
-  Vending machine dock (core layout: "vending")
+  Acid Citrus — dock: a vending machine
   ---------------------------------------------------------------------------
   Every link is a drink on a conveyor belt behind glass.
 
@@ -12,27 +12,29 @@
   they are in view. A tab further right arrives from the right, one further left
   from the left. More links than fit go round slowly; fewer stand at the left.
 
-  Phones get the same launcher as the ticker layout.
+  Phones get core's launcher instead.
 */
 
-import { SVG_NS, domainFromUrl, el, groupLabel, loadLinks, makeTile, renderFilters } from './links.js';
+import { addLauncher, domainFromUrl, el, groupLabel, phoneQuery, renderFilters } from '/core/dock-kit.js';
+import { breakable, dots, makeDrink, shuffleLooks } from './drinks.js';
+import { Soda } from './soda.js';
 
-const dock = document.querySelector('.dock');
-const filtersEl = document.querySelector('.filters');
-const caseEl = document.querySelector('.vend-case');
-const trainEl = document.querySelector('.vend-train');
-const beltEl = document.querySelector('.vend-belt');
-const badgeEl = document.querySelector('.vend-badge');
-const displayEl = document.querySelector('.vend-display');
-const fizzEl = document.querySelector('.vend-fizz');
-const glassEl = document.querySelector('.vend-glass');
-const launcherRows = [document.querySelector('.ticker-a'), document.querySelector('.ticker-b')];
+const rimEl = el('div', { class: 'vend-rim', 'aria-hidden': 'true' });
+const badgeEl = el('div', { class: 'vend-badge', 'aria-hidden': 'true' });
+const displayEl = el('div', { class: 'vend-display', 'aria-hidden': 'true' });
+const fizzEl = el('canvas', { class: 'vend-fizz', 'aria-hidden': 'true' });
+const glassEl = el('canvas', { class: 'vend-glass', 'aria-hidden': 'true' });
+const beltEl = el('span', { class: 'vend-belt', 'aria-hidden': 'true' });
+const trainEl = el('div', { class: 'vend-train' }, beltEl);
+const caseEl = el('nav', { class: 'vend-case', 'aria-label': 'Pinned websites' }, glassEl, trainEl);
+const soda = new Soda(fizzEl, glassEl);
 
-const phoneQuery = matchMedia('(max-width: 640px)');
+const GREETING = 'いらっしゃいませ';   /* on the display while "All" is open */
+
 const stillQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
 const PLACE = 98;          /* least width of a place, px */
-const GLASS = 172;         /* height of the drinks' part of the window, as in vending.css */
+const GLASS = 172;         /* height of the drinks' part of the window, as in dock.css */
 const INSET = 0.3;         /* gap before the first drink, in places */
 const IDLE = 0.16;         /* places per second when the links go round */
 const ACCEL = 100;         /* the motor, in places per second squared … */
@@ -42,64 +44,12 @@ const FLICK = 16;          /* top speed by hand or wheel */
 const random = (min, max) => min + Math.random() * (max - min);
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 
+let dock;
+let showLauncher;
 let links = [];
 let tabs = ['all'];
 let active = 'all';
 let dirty = true;          /* with reduced motion, draw only after a change */
-
-/* ---- drinks --------------------------------------------------------------- */
-
-const SHAPES = [
-  { cap: 'M18 16 L22 8 H52 L56 16 Z', body: 'M12 24 Q12 16 20 16 H54 Q62 16 62 24 V146 Q62 154 54 154 H20 Q12 154 12 146 Z', shade: 'M48 18 H54 Q60 18 60 24 V146 Q60 152 54 152 H48 Z' },
-  { cap: 'M27 2 H47 V14 H27 Z', body: 'M29 14 H45 V32 Q45 44 56 52 Q62 57 62 66 V146 Q62 154 54 154 H20 Q12 154 12 146 V66 Q12 57 18 52 Q29 44 29 32 Z', shade: 'M48 48 L55 54 Q60 58 60 66 V146 Q60 152 54 152 H48 Z' },
-  { cap: 'M20 6 H54 V18 H20 Z', body: 'M20 18 H54 L64 50 V154 H10 V50 Z', shade: 'M46 50 H62 V152 H46 Z' },
-  { cap: 'M25 30 L28 23 H46 L49 30 Z', body: 'M19 38 Q19 30 27 30 H47 Q55 30 55 38 V146 Q55 154 47 154 H27 Q19 154 19 146 Z', shade: 'M44 32 H47 Q53 32 53 38 V146 Q53 152 47 152 H44 Z' },
-  { cap: 'M22 34 H52 V46 H22 Z', body: 'M24 46 H50 Q66 52 66 68 V142 Q66 154 54 154 H20 Q8 154 8 142 V68 Q8 52 24 46 Z', shade: 'M50 48 Q64 54 64 68 V142 Q64 152 54 152 H50 Z' }
-];
-const INKS = 4;
-
-/* Shuffled on every visit and not stored. Neighbours never share a shape or an ink. */
-const looks = new Map();
-function shuffleLooks() {
-  const pick = (count, not) => { let value; do value = Math.floor(Math.random() * count); while (value === not); return value; };
-  let shape = -1, ink = -1;
-  for (const link of links) {
-    shape = pick(SHAPES.length, shape);
-    ink = pick(INKS, ink);
-    looks.set(link, { shape, ink });
-  }
-}
-
-function svgEl(tag, attrs, ...children) {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  node.append(...children);
-  return node;
-}
-
-/* The dotted shade on every drink refers to this one pattern. */
-dock.prepend(svgEl('svg', { width: 0, height: 0, style: 'position: absolute', 'aria-hidden': 'true' },
-  svgEl('pattern', { id: 'vend-dots', width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(20)' },
-    svgEl('circle', { class: 'vend-dot', cx: 2.5, cy: 2.5, r: 1.45 }))));
-
-function makeDrink(link) {
-  const { shape, ink } = looks.get(link);
-  const drink = el('span', { class: 'vend-drink', 'data-ink': ink + 1, 'aria-hidden': 'true' },
-    svgEl('svg', { viewBox: '0 0 74 158' },
-      svgEl('path', { class: 'vend-cap', d: SHAPES[shape].cap }),
-      svgEl('path', { class: 'vend-body', d: SHAPES[shape].body }),
-      svgEl('path', { d: SHAPES[shape].shade, fill: 'url(#vend-dots)' }),
-      svgEl('circle', { class: 'vend-disc', cx: 37, cy: 96, r: 23 })));
-  if (link.iconUrl) {
-    const img = el('img', { class: 'vend-icon', src: link.iconUrl, alt: '', decoding: 'async', draggable: 'false' });
-    img.addEventListener('error', () => { img.hidden = true; });
-    drink.append(img);
-  }
-  return drink;
-}
-
-/* Lets "LinuxServer" break at the capital instead of anywhere. */
-const breakable = (name) => name.replace(/(\p{Ll})(\p{Lu})/gu, '$1\u200b$2');
 
 /* ---- places --------------------------------------------------------------- */
 
@@ -141,7 +91,7 @@ function fillSlot(slot, link, seen) {
 
 function say(text) {
   const count = links.filter((link) => link.group === active).length;
-  displayEl.textContent = text ? `▸ ${text}` : active === 'all' ? '' : `▸ ${groupLabel(active)} × ${count}`;
+  displayEl.textContent = text ? `▸ ${text}` : active === 'all' ? GREETING : `▸ ${groupLabel(active)} × ${count}`;
 }
 
 /* ---- belt ----------------------------------------------------------------- */
@@ -262,7 +212,7 @@ function playScore(dt) {
     const force = FORCE[score.letters[++score.at]];
     if (!force) continue;
     jolts.push({ id: ++joltCount, t: 0, x: score.x, force, side: Math.random() < 0.5 ? -1 : 1 });
-    soda?.rush(force, score.x > belt.width / 2);
+    soda.rush(force, score.x > belt.width / 2);
   }
   if (at >= score.letters.length) score = null;
 }
@@ -298,116 +248,6 @@ function poseDrink({ drink, a, av, y }) {
   drink.style.transformOrigin = quiet ? '' : a < 0 ? '28% 100%' : '72% 100%'; /* on whichever foot is down */
 }
 
-/* ---- soda ------------------------------------------------------------------ */
-
-/*
-  The whole cabinet is full of soda and its top edge is the lid. Lazy strings of
-  bubbles at rest, a rush when the machine is hit. One set of bubbles, painted
-  twice: on the cabinet, and through the window behind the drinks.
-*/
-class Soda {
-  constructor(onCabinet, onGlass) {
-    this.onCabinet = onCabinet;
-    this.onGlass = onGlass;
-    this.bubbles = [];
-    this.jets = [];
-  }
-
-  resize() {
-    this.left = caseEl.offsetLeft;
-    this.top = caseEl.offsetTop;
-    this.belt = this.top + GLASS;
-    this.height = dock.clientHeight;
-    if (this.width === dock.clientWidth) return;
-    this.width = dock.clientWidth;
-    /* every other jet starts at the window's top edge, or the strip above it stays empty */
-    this.jets = Array.from({ length: Math.round(this.width / 62) }, (_, i) => ({ x: (i + random(0.2, 0.8)) * 62, high: i % 2 === 1, wait: random(0, 1), gap: random(0.28, 0.7) }));
-    this.bubbles = [];
-    for (let i = 0; i < 600; i++) this.step(1 / 60);
-  }
-
-  add(x, y, fast) {
-    const lid = 28;
-    const toLid = y < this.belt - 40 || Math.random() < 0.45;
-    this.bubbles.push({
-      x, y, ink: Math.floor(Math.random() * 12), wobble: random(0, 6.3), pop: 0,
-      r: 0.9 + Math.random() ** 2 * (fast ? 4.2 : 3.2),
-      speed: fast ? random(110, 370) : random(34, 64),
-      top: lid + (toLid ? random(0, 18) : random(0, this.height * 0.55))
-    });
-  }
-
-  rush(force, fromRight) {
-    if (!this.width) return;
-    const count = Math.round(force * force * 240);
-    const starts = [this.top + 22, this.top + 22, this.belt, this.belt, this.height];
-    for (let i = 0; i < count && this.bubbles.length < 520; i++) {
-      const x = Math.random() ** 1.4 * this.width;
-      this.add(fromRight ? this.width - x : x, starts[i % 5] + random(0, 26), true);
-    }
-  }
-
-  step(dt) {
-    for (const jet of this.jets) {
-      jet.wait -= dt;
-      if (jet.wait > 0) continue;
-      jet.wait = jet.gap;
-      this.add(jet.x + random(-2, 2), jet.high ? this.top + 8 : this.height + 4, false);
-    }
-    for (const b of this.bubbles) {
-      if (b.pop) { b.pop += dt * 5; continue; }
-      b.speed += 14 * dt;
-      b.r += 0.12 * dt;
-      b.wobble += 5 * dt;
-      b.x += Math.sin(b.wobble) * 9 * dt;
-      b.y -= b.speed * dt;
-      if (b.y - b.r < b.top) b.pop = 0.01;
-    }
-    this.bubbles = this.bubbles.filter((b) => b.pop < 1);
-  }
-
-  paint() {
-    this.paintOn(fizzEl, 0, 0, this.width, this.height, this.onCabinet);
-    this.paintOn(glassEl, this.left, this.top, belt.width, GLASS, this.onGlass);
-  }
-
-  paintOn(canvas, left, top, w, h, inks) {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    const width = Math.round(w * dpr), height = Math.round(h * dpr);
-    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
-    ctx.clearRect(left, top, w, h);
-    ctx.lineWidth = 1.4;
-    for (const b of this.bubbles) {
-      if (b.y < top - 9 || b.y > top + h + 9) continue;
-      ctx.strokeStyle = ctx.fillStyle = inks[b.ink % inks.length];
-      ctx.beginPath();
-      if (b.pop) {
-        const near = b.r + b.pop * 4, far = near + (2.5 + b.r) * (1 - b.pop);
-        for (let i = 0; i < 6; i++) {
-          const a = b.wobble + (i * Math.PI) / 3;
-          ctx.moveTo(b.x + Math.cos(a) * near, b.y + Math.sin(a) * near);
-          ctx.lineTo(b.x + Math.cos(a) * far, b.y + Math.sin(a) * far);
-        }
-        ctx.stroke();
-      } else {
-        ctx.arc(b.x, b.y, b.r, 0, 6.3);
-        if (b.r < 1.7) ctx.fill(); else ctx.stroke();
-      }
-    }
-  }
-}
-
-/* The theme fills the machine by listing colours; see --vend-fizz in vending.css. */
-let soda = null;
-function pourSoda() {
-  const list = (name) => getComputedStyle(dock).getPropertyValue(name).split(',').map((c) => c.trim()).filter(Boolean);
-  const onCabinet = list('--vend-fizz');
-  const onGlass = list('--vend-fizz-glass');
-  if (onCabinet.length) soda = new Soda(onCabinet, onGlass.length ? onGlass : onCabinet);
-}
-
 /* ---- frame ----------------------------------------------------------------- */
 
 function draw(dt, still) {
@@ -415,7 +255,7 @@ function draw(dt, still) {
     measure();
     load(active, 0);
   }
-  soda?.resize();
+  soda.resize(dock.clientWidth, dock.clientHeight, { left: caseEl.offsetLeft, top: caseEl.offsetTop, width: belt.width, height: GLASS });
 
   const before = belt.v;
   moveBelt(dt, still);
@@ -459,10 +299,8 @@ function draw(dt, still) {
     near?.node.focus({ preventScroll: true });
   }
 
-  if (soda) {
-    if (!still) soda.step(dt);
-    soda.paint();
-  }
+  if (!still) soda.step(dt);
+  soda.paint();
 }
 
 function setLeft(node, places) {
@@ -482,21 +320,16 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-/* ---- phone ----------------------------------------------------------------- */
-
-function renderLauncher() {
-  const items = phoneQuery.matches ? inTab(active) : [];
-  launcherRows.forEach((row, side) => row.replaceChildren(...items.filter((_, i) => i % 2 === side).map(makeTile)));
-}
-
 /* ---- input ----------------------------------------------------------------- */
+
+const updateLauncher = () => showLauncher(phoneQuery.matches ? inTab(active) : null);
 
 function pickTab(tab) {
   if (tab === active) return;
   const from = tabs.indexOf(tab) > tabs.indexOf(active) ? 1 : -1;
   active = tab;
   say();
-  renderLauncher();
+  updateLauncher();
   if (belt.width && !phoneQuery.matches) load(tab, from);
   score = null;
   rest = Math.max(rest, 6); /* no kick on top of the belt's own braking */
@@ -559,26 +392,29 @@ caseEl.addEventListener('keydown', (event) => {
 });
 
 /* Kick the machine yourself, on any bare part of the cabinet. */
-dock.addEventListener('pointerdown', (event) => {
+function onCabinetPress(event) {
   if (event.button || stillQuery.matches || phoneQuery.matches || event.target.closest('a, button, .vend-case')) return;
   tremble(event.clientX - caseEl.getBoundingClientRect().left, FLICKER.slice(FLICKER.indexOf('q')));
-});
-
-/* iOS Safari only applies :active on touch when a touch listener exists. */
-document.addEventListener('touchstart', () => {}, { passive: true });
-
-phoneQuery.addEventListener('change', () => { renderLauncher(); dirty = true; });
-stillQuery.addEventListener('change', () => { dirty = true; });
-addEventListener('resize', () => { dirty = true; });
+}
 
 /* ---- start ----------------------------------------------------------------- */
 
-const state = await loadLinks();
-links = state.links;
-tabs = ['all', ...state.groups];
-shuffleLooks();
-renderFilters(filtersEl, state.groups, pickTab);
-renderLauncher();
-pourSoda();
-say();
-requestAnimationFrame(tick);
+export function mount(element, state) {
+  dock = element;
+  links = state.links;
+  tabs = ['all', ...state.groups];
+  shuffleLooks(links);
+
+  dock.querySelector('.dock-head').append(rimEl, badgeEl, displayEl);
+  dock.append(dots, fizzEl, caseEl);
+  showLauncher = addLauncher(dock);
+  renderFilters(dock.querySelector('.filters'), state.groups, pickTab);
+  updateLauncher();
+  say();
+
+  dock.addEventListener('pointerdown', onCabinetPress);
+  phoneQuery.addEventListener('change', () => { updateLauncher(); dirty = true; });
+  stillQuery.addEventListener('change', () => { dirty = true; });
+  addEventListener('resize', () => { dirty = true; });
+  requestAnimationFrame(tick);
+}

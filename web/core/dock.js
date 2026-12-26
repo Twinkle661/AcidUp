@@ -1,162 +1,62 @@
 /*
-  Link dock controller (core layout: "ticker")
+  Dock loader
   ---------------------------------------------------------------------------
-  1. Fetch /api/state once (groups in display order, links with resolved icons).
-  2. Build category filter buttons and the duplicated ticker list.
-  3. Animate the ticker with auto-scroll plus wheel-driven inertia.
+  The dock belongs to the theme. This loads the links and hands them, with the
+  dock's element, to the theme's module, which must export:
+
+    mount(dock, ctx)   ctx = { groups, links, params, baseUrl }
+
+  The element already holds the title and an empty .filters row. Switching theme
+  reloads the page, so there is no unmount.
+
+  A theme without a dock, or one whose dock fails, gets a plain grid of tiles:
+  the links must stay reachable whatever a theme does.
 */
 
-import { loadLinks, makeTile, renderFilters } from './links.js';
+import { addLauncher, renderFilters } from './dock-kit.js';
 
-let LINKS = [];
-
-/* Main DOM anchors. Ticker rows are intentionally empty in HTML and filled here. */
-const tickerWrap = document.querySelector('.ticker-wrap');
-const filtersEl = document.querySelector('.filters');
-const tickerRows = [
-  { el: document.querySelector('.ticker-a'), links: [], loopWidth: 0, x: 0, baseSpeed: 0.36 },
-  { el: document.querySelector('.ticker-b'), links: [], loopWidth: 0, x: 0, baseSpeed: -0.27 }
-];
-
-/*
-  Ticker state.
-  activeFilter: current category key, or "all".
-  wheelVelocity: temporary extra speed injected by mouse/trackpad wheel.
-  hoverSlow: true while pointer is over the ticker rows, slowing auto motion.
-*/
-let activeFilter = 'all';
-let filteredLinks = [];
-let wheelVelocity = 0;
-let hoverSlow = false;
-
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* Phones get a static, vertically scrollable launcher instead of the moving ticker. */
-const mobileQuery = window.matchMedia('(max-width: 640px)');
-let isMobileLauncher = mobileQuery.matches;
-
-function getFilteredLinks() {
-  return activeFilter === 'all' ? LINKS : LINKS.filter((item) => item.group === activeFilter);
-}
-
-/* Render enough repeated tiles for short categories to fill the visible ticker. */
-function repeatForTicker(items, minLength = 10) {
-  if (!items.length) return [];
-  const repeated = [];
-  while (repeated.length < minLength || repeated.length < items.length * 2) repeated.push(...items);
-  return repeated;
-}
-
-/*
-  Rebuild ticker contents after initial load or filter changes.
-  Desktop repeats alternating rows for seamless motion; mobile keeps the same
-  alternating split but renders one copy per column as a static launcher grid.
-*/
-function renderTicker() {
-  filteredLinks = getFilteredLinks();
-  const rows = [
-    filteredLinks.filter((_, index) => index % 2 === 0),
-    filteredLinks.filter((_, index) => index % 2 === 1)
-  ];
-
-  if (isMobileLauncher) {
-    tickerRows.forEach((row, index) => {
-      row.links = rows[index];
-      row.loopWidth = 0;
-      row.x = 0;
-      row.el.replaceChildren(...row.links.map(makeTile));
-      row.el.style.transform = 'none';
-    });
-    wheelVelocity = 0;
-    return;
+/* Links flattened with their group name, plus group names in state.json order. */
+async function loadLinks() {
+  try {
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`GET /api/state: HTTP ${res.status}`);
+    const state = await res.json();
+    return {
+      groups: state.groups.map((group) => group.name),
+      links: state.groups.flatMap((group) => (group.links || []).map((link) => ({ ...link, group: group.name })))
+    };
+  } catch (error) {
+    console.error('dock: could not load links', error);
+    return { groups: [], links: [] };
   }
-
-  if (!rows[1].length) rows[1] = [...rows[0]];
-
-  tickerRows.forEach((row, index) => {
-    row.links = rows[index];
-    row.el.replaceChildren(...repeatForTicker(row.links).map(makeTile));
-  });
-
-  /* Wait one frame so newly inserted tiles have real widths before measuring. */
-  requestAnimationFrame(measureLoops);
-
-  /* Reset motion when the category changes so users start from a readable position. */
-  wheelVelocity = 0;
-  tickerRows.forEach((row, index) => {
-    row.x = index === 0 ? 0 : -72;
-    row.el.style.transform = `translate3d(${row.x}px, 0, 0)`;
-  });
 }
 
-/* Measure exactly one copy of the list: the wrap point for seamless looping. */
-function measureRow(row) {
-  const tiles = [...row.el.children].slice(0, row.links.length);
-  const styles = getComputedStyle(row.el);
-  const gap = parseFloat(styles.columnGap || styles.gap || 0);
-  row.loopWidth = tiles.reduce((sum, tile) => sum + tile.getBoundingClientRect().width, 0) + Math.max(0, tiles.length - 1) * gap;
+function mountPlain(dock, { groups, links }) {
+  const show = addLauncher(dock);
+  renderFilters(dock.querySelector('.filters'), groups, (tab) => show(tab === 'all' ? links : links.filter((link) => link.group === tab)));
+  show(links);
 }
 
-function measureLoops() {
-  tickerRows.forEach(measureRow);
+async function bootDock() {
+  const dock = document.getElementById('dock');
+  const { module: moduleUrl, params } = dock.dataset;
+  const untouched = dock.cloneNode(true);
+  const state = await loadLinks();
+  if (!moduleUrl) return mountPlain(dock, state);
+
+  try {
+    const mod = await import(moduleUrl);
+    if (typeof mod.mount !== 'function') throw new Error(`${moduleUrl} does not export mount()`);
+    await mod.mount(dock, { ...state, params: JSON.parse(params || '{}'), baseUrl: new URL('./', new URL(moduleUrl, location.href)).href });
+  } catch (error) {
+    console.warn('theme: dock failed; showing the plain one.', error);
+    document.documentElement.classList.add('no-dock');
+    dock.replaceWith(untouched);
+    mountPlain(untouched, state);
+  }
 }
 
-async function bootLinks() {
-  const { links, groups } = await loadLinks();
-  LINKS = links;
-  renderFilters(filtersEl, groups, (filter) => {
-    activeFilter = filter;
-    renderTicker();
-  });
-  renderTicker();
-}
-
-bootLinks();
-
-/* Re-measure on resize (and once fonts settle) because tile widths can change. */
-window.addEventListener('resize', measureLoops);
-document.fonts?.ready.then(measureLoops);
-
-mobileQuery.addEventListener('change', (event) => {
-  isMobileLauncher = event.matches;
-  renderTicker();
-});
+bootDock();
 
 /* iOS Safari only applies :active on touch when a touch listener exists. */
 document.addEventListener('touchstart', () => {}, { passive: true });
-
-tickerWrap.addEventListener('pointerenter', () => { hoverSlow = true; });
-tickerWrap.addEventListener('pointerleave', () => { hoverSlow = false; });
-
-/*
-  Wheel: preventDefault keeps vertical wheel motion from fighting the
-  single-screen page; the larger of deltaX/deltaY lets trackpads and wheels
-  both work; velocity is clamped so one violent scroll cannot launch the ticker.
-*/
-tickerWrap.addEventListener('wheel', (event) => {
-  if (isMobileLauncher) return;
-  event.preventDefault();
-  const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-  wheelVelocity += delta * 0.018;
-  wheelVelocity = Math.max(Math.min(wheelVelocity, 28), -28);
-}, { passive: false });
-
-/* Transform-only motion; each row keeps its own position and loop width. */
-function animateTicker() {
-  if (!reduceMotion && !isMobileLauncher) {
-    const hoverScale = hoverSlow ? 0.3 : 1;
-    tickerRows.forEach((row, index) => {
-      if (!row.loopWidth) return;
-      const wheelPush = index === 0 ? wheelVelocity : wheelVelocity * 0.72;
-      row.x -= row.baseSpeed * hoverScale + wheelPush;
-      if (row.x <= -row.loopWidth) row.x += row.loopWidth;
-      if (row.x > 0) row.x -= row.loopWidth;
-      row.el.style.transform = `translate3d(${row.x}px, 0, 0)`;
-    });
-    /* Friction: each frame keeps 92% of the wheel impulse, for an inertial glide. */
-    wheelVelocity *= 0.92;
-  }
-  requestAnimationFrame(animateTicker);
-}
-
-animateTicker();

@@ -1,14 +1,15 @@
 # Writing a theme
 
-A theme changes how the start page **looks**: the background and the skin.
-The **layout** (the markup and how the dock behaves) belongs to the core; a
-theme picks one of the [layouts](#layouts) by name. The **content** (links, page copy) lives in `state.json`
-and is edited at `/admin`.
+A theme decides how the start page **looks and how its dock works**: the
+background, the skin and the dock. Core owns the page around them: the hero, the
+dock's title and tabs row, and loading the links. The **content** (links, page
+copy) lives in `state.json` and is edited at `/admin`.
 
 ```
 themes/<id>/
 ├── theme.json      manifest
 ├── background.js   optional: WebGL / canvas background
+├── dock.js         optional: the dock
 ├── theme.css       skin
 └── assets/         anything the theme loads (fonts, models, textures)
 ```
@@ -24,8 +25,8 @@ replaces it. New theme directories show up in `/admin` without a restart.
 {
   "name": "Acid Slime",
   "background": "background.js",
-  "styles": ["theme.css", "glitch.css"],
-  "layout": "ticker",
+  "dock": "dock.js",
+  "styles": ["dock.css", "theme.css", "glitch.css"],
   "colors": ["#05d9e8", "#ff2d95"],
   "params": {}
 }
@@ -36,9 +37,9 @@ replaces it. New theme directories show up in `/admin` without a restart.
 | `name`       | Shown in the admin theme menu. |
 | `background` | Optional. A JS module, relative to the theme directory. |
 | `styles`     | Stylesheets, relative to the theme directory, loaded after `core.css` in this order. |
-| `layout`     | `"ticker"` (default) or `"vending"`, see [Layouts](#layouts). Any other value makes the theme invalid. |
+| `dock`       | Optional. A JS module, relative to the theme directory. Without it the page shows a plain grid of links. |
 | `colors`     | Optional. The theme's two main colours as `"#rrggbb"`. `/admin` tints itself with them; see below. |
-| `params`     | Any JSON. Passed to `mount()` only. It is not exposed to CSS. |
+| `params`     | Any JSON. Passed to both `mount()` functions only. It is not exposed to CSS. |
 
 ### `colors`
 
@@ -53,17 +54,6 @@ palette, change them here too.
 
 To check a theme without switching to it, open `/?preview=<id>`. The theme
 page in `/admin` shows the same thing.
-
-## Layouts
-
-| name      | dock | files |
-|-----------|------|-------|
-| `ticker`  | Two rows of tiles that scroll in opposite directions. | `dock.js` |
-| `vending` | Drinks on a conveyor belt behind glass, one per link. | `vending.js`, `vending.css` |
-
-Below 641px every layout is the same launcher, so style the `ticker` class names
-for phones whichever one you pick. `themes/acid-citrus` uses `vending`,
-`themes/acid-slime` uses `ticker`.
 
 ## Background: `mount(canvas, ctx)`
 
@@ -89,6 +79,40 @@ three.js 0.166.1. Only the addons listed in `scripts/vendor-three.sh` are
 vendored. For anything else, add it there, or import a full URL (CDN) from
 your theme. That works, but the page then needs the network.
 
+## Dock: `mount(dock, ctx)`
+
+```js
+import { addLauncher, phoneQuery, renderFilters } from '/core/dock-kit.js';
+
+export function mount(dock, { groups, links, params, baseUrl }) {
+  // fill dock (section.dock); it already holds .dock-head with the title and .filters
+}
+```
+
+- `groups` is the group names in order. `links` is every link in order:
+  `{ name, url, group, iconUrl }`. `iconUrl` is missing when there is no icon.
+- `params` and `baseUrl` are as for the background.
+- `mount` may be `async`. If it throws, the page adds the `no-dock` class to
+  `<html>`, puts the dock back as it was and shows core's plain grid, so the
+  links stay reachable. The theme's CSS still applies to it.
+- Link names and URLs are user input: use `textContent` and `setAttribute`,
+  never `innerHTML`.
+- What the dock does on phones, with the keyboard and with
+  `prefers-reduced-motion` is up to the theme.
+
+`/core/dock-kit.js` has parts you may use, or not:
+
+| export | what it does |
+|--------|--------------|
+| `renderFilters(container, groups, onPick)` | Fills `.filters` with the tabs. `onPick` gets `"all"` or a group name. |
+| `addLauncher(dock)` | Adds the plain grid and returns `show(links)`; `show(null)` hides it. Handy on phones. |
+| `makeTile(link)` | One `.link-tile`. |
+| `phoneQuery` | The `MediaQueryList` for the phone page (`max-width: 640px`). |
+| `el` `SVG_NS` `domainFromUrl` `groupLabel` | Small helpers. |
+
+`themes/acid-slime/dock.js` (scrolling rows) is the short example,
+`themes/acid-citrus/dock.js` (a vending machine) the long one.
+
 ## Skin
 
 ### Level 1: custom properties
@@ -106,9 +130,9 @@ the full list are at the top of `web/core/core.css`.
 
 ### Level 2: class names (the contract)
 
-These class names are stable. Restyle them freely, but leave layout
-properties (display, grid, position, sizes) to `core.css` unless you mean to
-change the layout.
+These class names come from core and are stable. Restyle them freely, but leave
+layout properties (display, grid, position, sizes) to `core.css` unless you mean
+to change the layout. Whatever your `dock.js` adds is yours to name.
 
 | selector | element |
 |----------|---------|
@@ -119,9 +143,9 @@ change the layout.
 | `.hero-copy` `.eyebrow` `h1` `.top-meta` | hero copy |
 | `.dock` `.dock-head` `.dock-heading` `.dock-title` | link dock |
 | `.filters` `.filter-btn` `.filter-btn.is-active` | category tabs |
-| `.ticker-wrap` `.ticker` `.ticker-a` `.ticker-b` | ticker rows |
+| `.launcher` | core's plain grid of links |
 | `.link-tile` `.tile-icon-frame` `.tile-icon` `.tile-copy` `.tile-name` `.tile-domain` `.tile-arrow` | one link |
-| `html.no-background` | set when the background failed |
+| `html.no-background` `html.no-dock` | set when the background or the dock failed |
 | `html[data-theme="<id>"]` | the active theme id |
 
 `.brand`, `.filter-btn` and `.link-tile` shrink slightly while pressed. Core
@@ -132,32 +156,4 @@ While pressed, core uses `.brand::after`, `.filter-btn::before` and
 `.link-tile::after` to keep the hit area full size, so decorate the other
 pseudo-element.
 
-### The `vending` layout
-
-Set these in `:root`. Defaults are at the top of `web/core/vending.css`.
-
-| property | what it colours |
-|----------|-----------------|
-| `--vend-ink-1` … `--vend-ink-4` | the drinks, one ink each, shuffled on every visit |
-| `--vend-line` `--vend-label` | outlines and caps; the disc behind the icon |
-| `--vend-belt-a` `--vend-belt-b` `--vend-tray` | the belt's stripes; the tray under each drink |
-| `--vend-lamp` `--vend-lamp-on` | the lamp under each name |
-| `--vend-fizz` `--vend-fizz-glass` | comma-separated colours of the bubbles on the cabinet and behind the drinks. Leave `--vend-fizz` unset for no bubbles |
-
-| selector | element |
-|----------|---------|
-| `.vend-display` | small text display. Empty while "All" is open, so `:empty::before` can greet |
-| `.vend-rim` `.vend-badge` | decorative and empty in core. The badge shakes when the machine is kicked |
-| `.vend-fizz` `.vend-glass` | the two bubble canvases. `clip-path` on `.vend-fizz` keeps bubbles off your own artwork |
-| `.vend-case` | the window |
-| `.vend-belt` | the belt |
-| `.vend-slot` `.vend-drink` `.vend-tag` `.vend-name` `.vend-lamp` | one link. A slot without `href` is an empty place |
-
-`vending.js` moves `.vend-train` and rocks `.vend-drink` and `.vend-badge` with
-the separate `rotate` and `translate` properties, so your own `transform` still
-applies. The height of the window and its rows is fixed.
-
-### Phones
-
-Phone layout switches at `max-width: 640px`. Tile widths are measured by the
-dock script at runtime, so changing `--tile-width` or padding is safe.
+Phone layout switches at `max-width: 640px`.
