@@ -1,0 +1,18 @@
+What the pictures in this folder are
+====================================
+Rendered once in Blender Cycles from one scene and only looked up at run time.
+Colour is stored as (linear / 4) ^ (1 / 2.2); alpha 0 is open sky, or in main
+and mirror an opening in the wall.
+
+main.webp        the hall with the pool drained, through the fisheye
+mirror.webp      the same, mirrored in the plane of the water
+head.webp        the head outside, on its own, lit by the same hall
+depth.webp       how far away each point of the head is
+ring-light.webp  light reaching a white ring where the swim ring floats,
+                 by angle around the ring (x) and around its tube (y)
+ring-env.webp    the room seen from the ring, equirectangular
+water.webp       tiling: caustics (r), slope (g, b)
+
+The head is a scan of the plaster cast of Michelangelo's David at SMK, the
+National Gallery of Denmark (CC0), the same one Acid Slime loads: see
+../../acid-slime/assets/model/smk55-kas2232-head-of-david.txt
