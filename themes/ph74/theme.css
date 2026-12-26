@@ -1,0 +1,113 @@
+/*
+  pH 7.4 — skin
+  ---------------------------------------------------------------------------
+  Loaded after /core/core.css and dock.css. The picture is the design: no
+  panels, white type lying on the water, one coral accent from the swim ring.
+*/
+
+@font-face {
+  font-family: "Zen Maru Gothic";
+  font-weight: 500;
+  src: url("./assets/fonts/ZenMaruGothic-latin-500.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Zen Maru Gothic";
+  font-weight: 700;
+  src: url("./assets/fonts/ZenMaruGothic-latin-700.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Zen Maru Gothic";
+  font-weight: 900;
+  src: url("./assets/fonts/ZenMaruGothic-latin-900.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face { /* kana, one weight for all; kanji fall back to a system font */
+  font-family: "Zen Maru Gothic Kana";
+  font-weight: 500 900;
+  src: url("./assets/fonts/ZenMaruGothic-kana-900.woff2") format("woff2");
+  unicode-range: U+3000-303F, U+3041-30FF, U+FF01, U+FF1F;
+  font-display: swap;
+}
+
+/* ---- Level 1: tokens --------------------------------------------------- */
+
+:root {
+  --font-display: "Zen Maru Gothic", "Zen Maru Gothic Kana", system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-digits: var(--font-display);
+
+  --deep: 3 32 38;      /* the pool in shadow, as rgb channels */
+  --coral: #ff6f69;
+  --blush: #ffd9d3;
+
+  --color-bg: #12393d;
+  --color-text: #fff;
+  --color-text-muted: rgb(255 255 255 / .86);
+  --color-text-faint: rgb(255 255 255 / .7);
+  --color-primary: #fff;
+  --color-primary-hover: #fff;
+  --color-secondary: var(--coral);
+
+  --glass-fill: transparent;
+  --glass-fill-strong: rgb(255 255 255 / .14);
+  --glass-shadow: none;
+  --dock-bg: linear-gradient(rgb(var(--deep) / 0), rgb(var(--deep) / .5) 34%, rgb(var(--deep) / .75));
+  --radius-tile: 5px;
+  --radius-icon: 50%;
+  --tile-width: clamp(170px, 13.5vw, 215px);
+  --tile-height: 54px;
+}
+
+/* ---- Level 2: hero ----------------------------------------------------- */
+
+/* Darkens the wall behind the copy. */
+.vignette { background: radial-gradient(60vw 60vh at 26vw 30vh, rgb(var(--deep) / .42), transparent 72%); }
+
+.top-info { padding: clamp(1.1rem, 1.8vw, 2rem); }
+.brand, .hero-copy { text-shadow: 0 1px 14px rgb(var(--deep) / .6); }
+.brand:hover, .brand:focus-visible { color: var(--blush); }
+.brand-jp { font-size: clamp(1.25rem, 1rem + .7vw, 1.6rem); font-weight: 900; }
+.brand-en { font-size: .95rem; font-weight: 500; }
+.eyebrow { font-size: 1.05rem; font-weight: 700; }
+h1 { font-weight: 700; line-height: 1; }
+.top-meta { font-size: .95rem; font-weight: 700; }
+
+/* The copy sits in the eye of a golden spiral that runs through the swim ring and his gaze. */
+@media (min-width: 641px) {
+  .top-info { justify-content: flex-start; }
+  .hero-copy { margin: 8.5vh 0 auto 12.8vw; }
+  h1 { font-size: clamp(1.9rem, 3.6vw, 4.4rem); }
+}
+
+/* ---- Level 2: dock ----------------------------------------------------- */
+
+.dock { text-shadow: 0 1px 8px rgb(var(--deep) / .85); }
+.dock-title { font-weight: 900; }
+
+/* core's fade would grey out the first tab, which has no box to fade */
+.filters { mask-image: none; scrollbar-width: none; }
+
+.filter-btn { padding-inline: .9rem; font-weight: 700; }
+.filter-btn:hover, .filter-btn:focus-visible { box-shadow: inset 0 -1px 0 rgb(255 255 255 / .7); }
+.filter-btn.is-active { box-shadow: inset 0 -3px 0 var(--coral); }
+
+.link-tile { grid-template-columns: 36px minmax(0, 1fr); }
+.link-tile:focus-visible { outline-offset: -2px; }
+.tile-icon-frame { width: 36px; height: 36px; background: #f4faf8; box-shadow: 0 4px 10px rgb(var(--deep) / .5); }
+.tile-name { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.tile-arrow { display: none; }
+
+/* ---- phone ------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  /* The dock is inset here, so its shading would show as a box: the overlay does it instead. */
+  :root { --dock-bg: none; }
+  .vignette { background: linear-gradient(rgb(var(--deep) / .55), rgb(var(--deep) / .38) 34%, rgb(var(--deep) / .7)); }
+  h1 { font-size: 2.1rem; }
+  .link-tile { grid-template-columns: 36px minmax(0, 1fr); padding-inline: .4rem; }
+}

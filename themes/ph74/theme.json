@@ -1,0 +1,8 @@
+{
+  "name": "pH 7.4",
+  "background": "background.js",
+  "dock": "dock.js",
+  "styles": ["dock.css", "theme.css"],
+  "colors": ["#3f8f93", "#ff6f69"],
+  "params": {}
+}

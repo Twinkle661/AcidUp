@@ -10,8 +10,9 @@ It ships as one Go binary with everything embedded (page, three.js, fonts,
 the built-in themes), so it works fully offline. Links, page copy and the
 active theme are edited in the browser at `/admin`.
 
-Two themes are built in: **Acid Slime**, a neon tunnel above a scrolling dock,
-and **Acid Citrus**, printed fruit above a soda machine. To make your own, see
+Three themes are built in: **Acid Slime**, a neon tunnel above a scrolling dock,
+**Acid Citrus**, printed fruit above a soda machine, and **pH 7.4**, an empty
+swimming pool with links floating on it. To make your own, see
 [THEMING.md](THEMING.md).
 
 ## Use it without hosting
@@ -170,8 +171,8 @@ each licence is next to the files:
 |------|---------|
 | [three.js](https://threejs.org) | MIT |
 | [Draco](https://github.com/google/draco) decoder | Apache 2.0 |
-| Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG), Dela Gothic One, Zen Kaku Gothic New, DM Mono | SIL OFL 1.1 |
-| [Head of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed) | [CC0](https://artsandculture.google.com/story/statens-museum-for-kunst-scan-the-world/rwUhtTot74dGvg) |
+| Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG), Dela Gothic One, Zen Kaku Gothic New, Zen Maru Gothic, DM Mono | SIL OFL 1.1 |
+| [Head of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed; pH 7.4 uses pictures rendered from it) | [CC0](https://artsandculture.google.com/story/statens-museum-for-kunst-scan-the-world/rwUhtTot74dGvg) |
 
 The logos in the sample links belong to their owners and only identify those
 services.
