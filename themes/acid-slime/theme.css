@@ -3,8 +3,7 @@
   ---------------------------------------------------------------------------
   Loaded after /core/core.css. Level 1: token values in :root.
   Level 2: visual rules on the core class names. Layout stays in core.css.
-  Palette mirrors References/acid-vapor-space.html: violet-black void,
-  electric cyan, hot pink, neon purple, acid green.
+  Palette: violet-black void, electric cyan, hot pink, neon purple, acid green.
 */
 
 @font-face {
@@ -20,8 +19,9 @@
 }
 
 @font-face {
-  font-family: "digital-7";
-  src: url("./assets/fonts/digital-7.ttf") format("truetype");
+  font-family: "DSEG14";
+  src: url("./assets/fonts/DSEG14Modern-Regular.woff2") format("woff2");
+  size-adjust: 72%; /* its letters are as wide as they are tall */
   font-display: swap;
 }
 
@@ -30,7 +30,7 @@
 :root {
   --font-display: "Zen Dots", ui-monospace, monospace;
   --font-body: 'Sora', 'Inter', sans-serif;
-  --font-digits: 'digital-7', 'Inter', sans-serif;
+  --font-digits: 'DSEG14', 'Sora', sans-serif;
 
   --color-bg: #0a0016;
   --color-text: #fff7ff;

@@ -42,18 +42,6 @@ type Link struct {
 	IconURL string `json:"iconUrl,omitempty"`
 }
 
-func DefaultContent() Content {
-	return Content{
-		PageTitle: "Acyd Start",
-		BrandJP:   "スーパ=スッポイ",
-		BrandEN:   "mix drinks · change lives",
-		Eyebrow:   "Drift into the Acyd",
-		Title:     "Welcome, Master",
-		Meta:      "SIGNAL ▚ 58.008 // LIQUID CHROME",
-		DockTitle: "アシッドリンク",
-	}
-}
-
 // Validate checks a state submitted by a client. It also strips computed fields.
 func (s *State) Validate(themeExists func(string) bool) error {
 	if s.Version == 0 {

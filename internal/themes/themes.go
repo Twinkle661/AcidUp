@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"path"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -27,6 +28,10 @@ type Manifest struct {
 	Layout string `json:"layout,omitempty"`
 	// Params is passed to mount() as ctx.params. Not shared with CSS.
 	Params json.RawMessage `json:"params,omitempty"`
+	// Colors are the theme's two main colours, "#rrggbb": first and second.
+	// Optional. Only /admin reads them, to tint itself; the theme's own CSS and
+	// background keep their colours to themselves.
+	Colors []string `json:"colors,omitempty"`
 }
 
 type Theme struct {
@@ -95,6 +100,11 @@ func (r *Registry) scan(root fs.FS, builtin bool, into map[string]Theme) {
 			slog.Warn("skipping theme", "id", e.Name(), "builtin", builtin, "err", err)
 			continue
 		}
+		if !validColors(m.Colors) {
+			// Cosmetic, so the theme stays usable: /admin falls back to grey.
+			slog.Warn("ignoring theme colors: want two \"#rrggbb\" values", "id", e.Name(), "colors", m.Colors)
+			m.Colors = nil
+		}
 		into[e.Name()] = Theme{ID: e.Name(), Manifest: m, FS: tfs, Builtin: builtin}
 	}
 }
@@ -126,6 +136,13 @@ func readManifest(tfs fs.FS) (Manifest, error) {
 		m.Name = "(unnamed)"
 	}
 	return m, nil
+}
+
+var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
+// validColors accepts no colours at all, or exactly two.
+func validColors(c []string) bool {
+	return len(c) == 0 || len(c) == 2 && hexColor.MatchString(c[0]) && hexColor.MatchString(c[1])
 }
 
 // ValidID keeps theme ids URL- and filesystem-safe.

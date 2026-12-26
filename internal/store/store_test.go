@@ -10,7 +10,7 @@ import (
 
 func sample() State {
 	return State{
-		Version: SchemaVersion, Theme: "t", Content: DefaultContent(),
+		Version: SchemaVersion, Theme: "t", Content: Content{PageTitle: "Start"},
 		Groups: []Group{{Name: "AI", Links: []Link{{Name: "Claude", URL: "https://claude.ai/"}}}},
 	}
 }

@@ -1,33 +1,62 @@
 # AcidUp
 
 A self-hosted start page: a WebGL background behind a scrolling link dock.
+
+[![The start page with the built-in Acid Slime theme: a wireframe head in a neon tunnel, above a dock of links](docs/preview.webp)](https://twinkle661.github.io/AcidUp/)
+
+**[Live demo](https://twinkle661.github.io/AcidUp/)** · [editor](https://twinkle661.github.io/AcidUp/admin/)
+
 It ships as one Go binary with everything embedded (page, three.js, fonts,
 the default theme), so it works fully offline. Links, page copy and the
 active theme are edited in the browser at `/admin`.
 
-## Quick start
+## Demo
+
+The [live demo](https://twinkle661.github.io/AcidUp/) is the real page and
+editor without the service behind them: your edits stay in your browser tab.
+
+To try the real thing with throwaway data, which is gone when you stop it:
 
 ```sh
-cp config.example.yaml config.yaml      # must exist before `up` (see compose.example.yaml)
-cp .env.example .env                    # optional, then uncomment its line in compose.yaml
-cp compose.example.yaml compose.yaml
-docker compose up -d --build
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/twinkle661/acidup
 # → http://localhost:8080   editor: http://localhost:8080/admin
 ```
 
-Without Docker: `go run ./cmd/acidup`, which writes data to `./data`.
+## Install
 
-On first start, with no `state.json` yet, the service writes the built-in
-seed (`seed/`). To bring over links from the old static site instead:
+Copy [`compose.example.yaml`](compose.example.yaml) to `compose.yaml`, then:
 
 ```sh
-acidup import -links /path/to/old/site/acid-links     # add -force to overwrite
-# in compose:
-docker compose run --rm -v /path/to/old/site:/old:ro acidup import -links /old/acid-links
+docker compose up -d
 ```
 
-The import keeps the `_index.json` order, appends files that `_index.json`
-forgot, skips files it lists that are missing, and copies local icons.
+That is all it needs. The defaults have auth off, so read [Auth](#auth) before
+making it reachable by anyone else.
+
+To upgrade: `docker compose pull && docker compose up -d`.
+
+### Image
+
+`ghcr.io/twinkle661/acidup`, for `linux/amd64` and `linux/arm64`.
+
+| tag | what it is |
+|-----|------------|
+| `latest` | the current `main` |
+| `sha-<commit>` | one exact commit, to pin or roll back to |
+
+Every push to `main` publishes both. There are no version numbers.
+
+### From source
+
+```sh
+go run ./cmd/acidup              # writes data to ./data
+docker build -t acidup .         # or `build: .` in compose.yaml
+```
+
+### First start
+
+On first start, with no `state.json` yet, the service writes the built-in
+seed (`seed/`).
 
 ## Configuration
 
@@ -64,6 +93,20 @@ reserved for a future cookie/session method.
 > ⚠️ With `favicon.fetch` on, the server requests the URLs in your links. If
 > auth is off **and** the service is reachable from the internet, anyone can
 > make it fetch arbitrary URLs. Keep auth on in that case, or turn fetching off.
+
+## Editing
+
+`/admin` has two modes over the same data:
+
+- **Groups** (default): pick a group, paste an address to add a link to it,
+  select a link to edit it, drag to reorder or move between groups.
+- **Text**: everything as plain text, for bulk edits. Mistakes are listed by
+  line and block saving. This format exists only in the browser; the service
+  still stores `state.json`. Not offered on phone-width screens.
+
+The theme page previews a theme by loading `/?preview=<theme id>`, which renders
+the start page in that theme without saving anything. The editor tints itself
+with the active theme's two `colors` (see [THEMING.md](THEMING.md)).
 
 ## Data directory
 
@@ -102,9 +145,24 @@ and uploaded icons, are cached as immutable. API responses use `no-store`.
 go test ./...
 go run ./cmd/acidup            # http://localhost:8080
 scripts/vendor-three.sh        # re-vendor three.js (needs npm)
+go run ./scripts/demo -out _site   # the static demo, for a web server's root
 ```
 
 Layout: `cmd/acidup` (entry point), `internal/{config,store,auth,icons,themes,server}`,
 `web/` (core page and admin), `themes/` (built-in themes), `third_party/`
 (browser libraries, served at `/vendor/`), `seed/`.
-`References/` holds earlier prototypes and is not served.
+
+## Licences
+
+AcidUp is [MIT](LICENSE). It includes third-party work under its own terms, and
+each licence is next to the files:
+
+| what | licence |
+|------|---------|
+| [three.js](https://threejs.org) | MIT |
+| [Draco](https://github.com/google/draco) decoder | Apache 2.0 |
+| Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG) | SIL OFL 1.1 |
+| [Head of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed) | [CC0](https://artsandculture.google.com/story/statens-museum-for-kunst-scan-the-world/rwUhtTot74dGvg) |
+
+The logos in the sample links belong to their owners and only identify those
+services.

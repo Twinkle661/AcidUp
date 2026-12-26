@@ -1,93 +1,61 @@
 <!DOCTYPE html>
 <!--
-  AcidUp admin — plain editor for state.json.
-  Deliberately no WebGL and no theme: it should keep working whatever the
-  start page looks like. All logic is in /core/admin.js.
+  AcidUp admin — editor for state.json.
+  No WebGL and no theme CSS here: it must keep working whatever the start page
+  looks like. The active theme only lends its two colours (theme.json "colors").
+  This file is the fixed frame; /core/admin.js fills #groups, #main, #editor
+  and the text view.
 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AcidUp · Admin</title>
+  <title>AcidUp admin</title>
+  <link rel="preload" href="/core/fonts/FamiljenGrotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/core/admin.css" />
 </head>
-<body>
+<body data-mode="groups" data-pane="nav">
   <header class="bar">
-    <h1>AcidUp admin</h1>
+    <h1>AcidUp</h1>
     <div class="bar-actions">
-      <span id="status" role="status" aria-live="polite"></span>
-      <span id="conflict" hidden>
-        <button id="overwrite" class="button small" type="button">Overwrite with mine</button>
-        <button id="discard" class="button small ghost" type="button">Discard mine, load latest</button>
-      </span>
-      <a href="/" class="button ghost">Open start page</a>
-      <button id="save" class="button primary" type="button" disabled>Save</button>
+      <div class="switch" role="group" aria-label="Editing mode">
+        <button id="mode-groups" type="button" aria-pressed="true">Groups</button>
+        <button id="mode-text" type="button" aria-pressed="false">Text</button>
+      </div>
+      <span id="status" role="status" aria-live="polite">Loading…</span>
+      <button id="undo" class="outline" type="button" hidden>Undo</button>
+      <a href="/">View start page</a>
+      <button id="save" class="primary" type="button" disabled>Save</button>
     </div>
   </header>
 
-  <main>
-    <section class="panel">
-      <h2>Theme</h2>
-      <label class="field">
-        <span>Active theme</span>
-        <select id="theme"></select>
-      </label>
-      <p class="hint">Takes effect when you reload the start page after saving. Put your own themes in <code>data/themes/&lt;id&gt;/</code>; see THEMING.md.</p>
-    </section>
+  <div id="conflict" class="conflict" role="alert" hidden>
+    <span id="conflict-text"></span>
+    <button id="overwrite" class="outline" type="button">Overwrite with mine</button>
+    <button id="discard" class="outline" type="button">Discard mine, load latest</button>
+  </div>
 
-    <section class="panel">
-      <h2>Page copy</h2>
-      <div class="grid" id="content"></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Links</h2>
-        <div class="row-actions">
-          <button id="sort-all" class="button" type="button" title="Sort the links inside every group by name, A→Z (group order is kept)">Sort all A→Z</button>
-          <button id="sort-groups" class="button" type="button" title="Sort the groups themselves by name, A→Z (click again to reverse)">Sort groups A→Z</button>
-          <button id="add-group" class="button" type="button">+ Group</button>
-        </div>
-      </div>
+  <div id="groups-view" class="panes" hidden>
+    <nav class="nav" aria-label="Groups and page settings">
+      <input id="find" class="field" type="search" placeholder="Find a link" aria-label="Find a link in any group" autocomplete="off" />
       <div id="groups"></div>
-    </section>
-  </main>
+    </nav>
+    <main id="main" class="main"></main>
+    <aside id="editor" class="editor" aria-label="Edit link" hidden></aside>
+  </div>
 
-  <template id="group-tpl">
-    <article class="group">
-      <div class="group-head">
-        <input class="group-name" type="text" aria-label="Group name" />
-        <div class="row-actions">
-          <button type="button" data-act="group-sort" title="Sort links by name (click again to reverse)">A→Z</button>
-          <button type="button" data-act="group-up" title="Move up">↑</button>
-          <button type="button" data-act="group-down" title="Move down">↓</button>
-          <button type="button" data-act="group-del" class="danger" title="Delete group">Delete</button>
+  <div id="text-view" class="text-view" hidden>
+    <main class="source">
+      <div class="source-inner">
+        <div id="gutter" class="gutter" aria-hidden="true"></div>
+        <div class="source-text">
+          <div id="highlight" aria-hidden="true"></div>
+          <textarea id="source" aria-label="All links and page text" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off"></textarea>
         </div>
       </div>
-      <ol class="links"></ol>
-      <button type="button" class="button small" data-act="link-add">+ Link</button>
-    </article>
-  </template>
-
-  <template id="link-tpl">
-    <li class="link">
-      <div class="icon-cell">
-        <img class="icon-preview" alt="" />
-      </div>
-      <input class="link-name" type="text" placeholder="Name" aria-label="Name" />
-      <input class="link-url" type="url" placeholder="https://…" aria-label="URL" />
-      <div class="icon-edit">
-        <input class="link-icon" type="text" placeholder="Icon URL · empty = auto" aria-label="Icon" />
-        <label class="button small upload">Upload<input type="file" accept="image/*" hidden /></label>
-      </div>
-      <div class="row-actions">
-        <select class="link-move" aria-label="Move to group" title="Move to group"></select>
-        <button type="button" data-act="link-up" title="Move up">↑</button>
-        <button type="button" data-act="link-down" title="Move down">↓</button>
-        <button type="button" data-act="link-del" class="danger" title="Delete">✕</button>
-      </div>
-    </li>
-  </template>
+    </main>
+    <aside id="result" class="result" aria-label="Result"></aside>
+  </div>
 
   <script type="module" src="/core/admin.js"></script>
 </body>
