@@ -1,0 +1,8 @@
+{
+  "name": "Acid Citrus",
+  "background": "background.js",
+  "dock": "dock.js",
+  "styles": ["dock.css", "theme.css"],
+  "colors": ["#1c2f9c", "#ff4d8f"],
+  "params": {}
+}

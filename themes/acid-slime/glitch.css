@@ -9,11 +9,27 @@
   --glitch-cyan: rgba(5, 217, 232, 0.9);
   --glitch-pink: rgba(255, 45, 149, 0.85);
   --glitch-lime: rgba(198, 255, 0, 0.82);
+  --jolt: 0;    /* -1 … 1: how far a sign is knocked, and to which side */
+  --outage: 0;  /* 1 while its power is out */
+  --live: 0;    /* 1 while its rhythm plays, 0 while it rests */
 }
 
 /*
-  Top-info and meta share one restrained signal effect: a thin drifting scan
-  fragment across the top region plus small text-shadow breaks on the meta line.
+  Rhythm: two of Quake's light styles, ten letters a second, m = steady.
+    flicker      mmnmmommommnonmmonqnmmo     n, o, q: harder and harder jolts
+    fluorescent  mmamammmmammamamaaamammma   a: the power is out
+
+  Each sign loops its rhythm but shows it on only one pass in several (--live).
+  The passes and starting points differ, so the signs drift apart. The bust runs
+  the flicker too, with random rests, in background.js.
+
+  The fluorescent one can flash more than three times a second, which is unsafe
+  over a large area. Keep it to small text.
+*/
+
+/*
+  Top-info and meta share one restrained signal effect: columns of light
+  behind the top region, and a meta line that loses power.
 */
 .top-info {
   isolation: isolate;
@@ -35,23 +51,41 @@
     linear-gradient(90deg, transparent 0 12%, var(--glitch-cyan) 13%, transparent 15% 54%, var(--glitch-pink) 55%, transparent 57%),
     linear-gradient(180deg, transparent 0 47%, rgba(255,255,255,0.12) 48%, transparent 49%);
   background-size: 160% 1px, 100% 100%;
-  background-position: -120% 18%, 0 0;
   mix-blend-mode: screen;
-  opacity: 0;
-  animation: topSignalTear 7.2s steps(1, end) infinite;
+  /* Squared, so that only the q really lights up: these are tall columns of light. */
+  opacity: calc(0.5 * var(--jolt) * var(--jolt) * var(--live));
+  background-position: calc(50% + 45% * var(--jolt)) 0, 0 0;
+  animation:
+    flicker 2.3s steps(1, end) -8.3s infinite,
+    one-pass-in-5 11.5s steps(1, end) -8.3s infinite;
 }
 
 .top-meta span {
   display: inline-block;
-  animation: metaSignalJitter 5.8s steps(1, end) infinite;
+  --out: calc(var(--outage) * var(--live));
+  opacity: calc(1 - 0.8 * var(--out));
+  text-shadow:
+    calc(2px * var(--out)) 0 rgba(255, 45, 149, calc(0.85 * var(--out))),
+    calc(-2px * var(--out)) 0 rgba(5, 217, 232, calc(0.9 * var(--out)));
+  animation:
+    fluorescent 2.5s steps(1, end) -6s infinite,
+    one-pass-in-4 10s steps(1, end) -6s infinite;
 }
 
 /*
-  H1 gets its own heavier title-only glitch. The base title stays readable; the
-  animation only throws brief chromatic offsets and clipped-looking jumps.
+  H1 gets its own heavier title-only glitch: jolts sideways, with the colour
+  split of its resting shadow pulled apart. At rest it is exactly theme.css's.
 */
 h1 {
-  animation: titleGlitchPulse 6.4s steps(1, end) infinite;
+  --hit: calc(var(--jolt) * var(--live));
+  text-shadow:
+    calc(1px + 5px * var(--hit)) 1px var(--color-secondary),
+    calc(-1px - 5px * var(--hit)) -1px var(--color-purple),
+    calc(-8px * var(--hit)) 0 rgba(5, 217, 232, max(var(--hit), -1 * var(--hit)));
+  transform: translateX(calc(5px * var(--hit))) skewX(calc(-5deg * var(--hit)));
+  animation:
+    flicker 2.3s steps(1, end) -3.1s infinite,
+    one-pass-in-4 9.2s steps(1, end) -3.1s infinite;
 }
 
 /*
@@ -132,79 +166,55 @@ h1 {
   }
 }
 
-@keyframes topSignalTear {
-  0%, 72%, 100% {
-    opacity: 0;
-    background-position: -120% 18%, 0 0;
-    transform: none;
-  }
-  73% {
-    opacity: 0.5;
-    background-position: -8% 18%, 0 0;
-    transform: translateX(-1px);
-  }
-  74% {
-    opacity: 0.18;
-    background-position: 42% 64%, 0 0;
-    transform: translateX(2px);
-  }
-  75% {
-    opacity: 0.42;
-    background-position: 108% 38%, 0 0;
-    transform: none;
-  }
+@keyframes flicker {
+  0% { --jolt: 0; }
+  8.7% { --jolt: 0.25; }
+  13.04% { --jolt: 0; }
+  21.74% { --jolt: -0.5; }
+  26.09% { --jolt: 0; }
+  34.78% { --jolt: 0.5; }
+  39.13% { --jolt: 0; }
+  47.83% { --jolt: -0.25; }
+  52.17% { --jolt: 0.5; }
+  56.52% { --jolt: -0.25; }
+  60.87% { --jolt: 0; }
+  69.57% { --jolt: 0.5; }
+  73.91% { --jolt: -0.25; }
+  78.26% { --jolt: 1; }
+  82.61% { --jolt: -0.25; }
+  86.96% { --jolt: 0; }
+  95.65% { --jolt: 0.5; }
+  100% { --jolt: 0.5; }
 }
 
-@keyframes metaSignalJitter {
-  0%, 64%, 100% {
-    opacity: 1;
-    text-shadow: none;
-    transform: none;
-  }
-  65% {
-    opacity: 0.76;
-    text-shadow: 2px 0 var(--glitch-pink), -2px 0 var(--glitch-cyan);
-    transform: translateX(1px);
-  }
-  66% {
-    opacity: 1;
-    text-shadow: -1px 0 var(--glitch-lime), 1px 0 var(--glitch-pink);
-    transform: translateX(-1px);
-  }
-  67% {
-    opacity: 0.88;
-    text-shadow: none;
-    transform: none;
-  }
+@keyframes fluorescent {
+  0% { --outage: 0; }
+  8% { --outage: 1; }
+  12% { --outage: 0; }
+  16% { --outage: 1; }
+  20% { --outage: 0; }
+  36% { --outage: 1; }
+  40% { --outage: 0; }
+  48% { --outage: 1; }
+  52% { --outage: 0; }
+  56% { --outage: 1; }
+  60% { --outage: 0; }
+  64% { --outage: 1; }
+  76% { --outage: 0; }
+  80% { --outage: 1; }
+  84% { --outage: 0; }
+  96% { --outage: 1; }
+  100% { --outage: 1; }
 }
 
-@keyframes titleGlitchPulse {
-  0%, 58%, 100% {
-    filter: none;
-    text-shadow: 1px 1px var(--color-secondary), -1px -1px var(--color-purple);
-    transform: none;
-  }
-  59% {
-    filter: contrast(1.28) saturate(1.35);
-    text-shadow:
-      3px 0 var(--glitch-pink),
-      -3px 0 var(--glitch-cyan),
-      0 0 18px rgba(198,255,0,0.18);
-    transform: translateX(2px) skewX(-2deg);
-  }
-  60% {
-    filter: contrast(1.1);
-    text-shadow:
-      -4px 0 var(--glitch-cyan),
-      2px 1px var(--glitch-pink),
-      0 0 12px rgba(255,255,255,0.12);
-    transform: translateX(-2px) skewX(1deg);
-  }
-  61% {
-    filter: none;
-    text-shadow: 1px 1px var(--color-secondary), -1px -1px var(--color-purple);
-    transform: none;
-  }
+@keyframes one-pass-in-4 {
+  0% { --live: 1; }
+  25%, 100% { --live: 0; }
+}
+
+@keyframes one-pass-in-5 {
+  0% { --live: 1; }
+  20%, 100% { --live: 0; }
 }
 
 @keyframes dockHoverGlitch {

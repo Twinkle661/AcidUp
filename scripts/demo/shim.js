@@ -12,6 +12,18 @@
   const stored = () => {
     try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
   };
+
+  /*
+    One static page per theme (/t/<id>/, and the seed's theme at the root), so
+    go to the one that ?preview= or the saved state asks for. Runs in <head>,
+    before anything of the wrong theme loads.
+  */
+  const rendered = document.documentElement.dataset.theme;
+  const wanted = new URLSearchParams(location.search).get('preview') ?? stored()?.state.theme;
+  if (rendered && wanted && wanted !== rendered && '__THEMES__'.split(' ').includes(wanted)) {
+    location.replace(`${BASE}/t/${wanted}/${location.search}`);
+  }
+
   const seed = async (name) => (await realFetch(`${BASE}/api/${name}.json`)).json();
   const reply = (status, body, headers = {}) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });

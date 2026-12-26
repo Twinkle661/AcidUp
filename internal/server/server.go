@@ -85,6 +85,7 @@ type pageData struct {
 	Styles     []string
 	Background string
 	Params     string
+	Dock       string
 }
 
 func (s *server) page(w http.ResponseWriter, r *http.Request) {
@@ -104,6 +105,9 @@ func (s *server) page(w http.ResponseWriter, r *http.Request) {
 		}
 		if t.Manifest.Background != "" {
 			data.Background = base + path.Clean(t.Manifest.Background)
+		}
+		if t.Manifest.Dock != "" {
+			data.Dock = base + path.Clean(t.Manifest.Dock)
 		}
 		data.Params = string(t.Manifest.Params)
 	} else {

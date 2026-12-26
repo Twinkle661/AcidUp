@@ -1,14 +1,15 @@
 # Writing a theme
 
-A theme changes how the start page **looks**: the background and the skin.
-The **layout** (the markup and the ticker dock) belongs to the core and is the
-same for every theme. The **content** (links, page copy) lives in `state.json`
-and is edited at `/admin`.
+A theme decides how the start page **looks and how its dock works**: the
+background, the skin and the dock. Core owns the page around them: the hero, the
+dock's title and tabs row, and loading the links. The **content** (links, page
+copy) lives in `state.json` and is edited at `/admin`.
 
 ```
 themes/<id>/
 ├── theme.json      manifest
 ├── background.js   optional: WebGL / canvas background
+├── dock.js         optional: the dock
 ├── theme.css       skin
 └── assets/         anything the theme loads (fonts, models, textures)
 ```
@@ -24,8 +25,8 @@ replaces it. New theme directories show up in `/admin` without a restart.
 {
   "name": "Acid Slime",
   "background": "background.js",
-  "styles": ["theme.css", "glitch.css"],
-  "layout": "ticker",
+  "dock": "dock.js",
+  "styles": ["dock.css", "theme.css", "glitch.css"],
   "colors": ["#05d9e8", "#ff2d95"],
   "params": {}
 }
@@ -36,9 +37,9 @@ replaces it. New theme directories show up in `/admin` without a restart.
 | `name`       | Shown in the admin theme menu. |
 | `background` | Optional. A JS module, relative to the theme directory. |
 | `styles`     | Stylesheets, relative to the theme directory, loaded after `core.css` in this order. |
-| `layout`     | Reserved. Only `"ticker"` exists; any other value makes the theme invalid. |
+| `dock`       | Optional. A JS module, relative to the theme directory. Without it the page shows a plain grid of links. |
 | `colors`     | Optional. The theme's two main colours as `"#rrggbb"`. `/admin` tints itself with them; see below. |
-| `params`     | Any JSON. Passed to `mount()` only. It is not exposed to CSS. |
+| `params`     | Any JSON. Passed to both `mount()` functions only. It is not exposed to CSS. |
 
 ### `colors`
 
@@ -68,11 +69,49 @@ export function mount(canvas, { params, baseUrl }) {
 - `mount` may be `async`. If it throws, the page adds the `no-background`
   class to `<html>` and carries on without a background.
 - There is no `unmount`. Switching theme reloads the page.
+- Keep each frame short. The dock is animated on the same page, so a shader that
+  holds the GPU for long makes it stutter, even at a low frame rate. A slow one
+  can be painted off screen in strips over several frames, as
+  `themes/acid-citrus/background.js` does.
 
 The import map resolves `three` and `three/addons/…` to the vendored
 three.js 0.166.1. Only the addons listed in `scripts/vendor-three.sh` are
 vendored. For anything else, add it there, or import a full URL (CDN) from
 your theme. That works, but the page then needs the network.
+
+## Dock: `mount(dock, ctx)`
+
+```js
+import { addLauncher, phoneQuery, renderFilters } from '/core/dock-kit.js';
+
+export function mount(dock, { groups, links, params, baseUrl }) {
+  // fill dock (section.dock); it already holds .dock-head with the title and .filters
+}
+```
+
+- `groups` is the group names in order. `links` is every link in order:
+  `{ name, url, group, iconUrl }`. `iconUrl` is missing when there is no icon.
+- `params` and `baseUrl` are as for the background.
+- `mount` may be `async`. If it throws, the page adds the `no-dock` class to
+  `<html>`, puts the dock back as it was and shows core's plain grid, so the
+  links stay reachable. The theme's CSS still applies to it.
+- Link names and URLs are user input: use `textContent` and `setAttribute`,
+  never `innerHTML`.
+- What the dock does on phones, with the keyboard and with
+  `prefers-reduced-motion` is up to the theme.
+
+`/core/dock-kit.js` has parts you may use, or not:
+
+| export | what it does |
+|--------|--------------|
+| `renderFilters(container, groups, onPick)` | Fills `.filters` with the tabs. `onPick` gets `"all"` or a group name. |
+| `addLauncher(dock)` | Adds the plain grid and returns `show(links)`; `show(null)` hides it. Handy on phones. |
+| `makeTile(link)` | One `.link-tile`. |
+| `phoneQuery` | The `MediaQueryList` for the phone page (`max-width: 640px`). |
+| `el` `SVG_NS` `domainFromUrl` `groupLabel` | Small helpers. |
+
+`themes/acid-slime/dock.js` (scrolling rows) is the short example,
+`themes/acid-citrus/dock.js` (a vending machine) the long one.
 
 ## Skin
 
@@ -91,9 +130,9 @@ the full list are at the top of `web/core/core.css`.
 
 ### Level 2: class names (the contract)
 
-These class names are stable. Restyle them freely, but leave layout
-properties (display, grid, position, sizes) to `core.css` unless you mean to
-change the layout.
+These class names come from core and are stable. Restyle them freely, but leave
+layout properties (display, grid, position, sizes) to `core.css` unless you mean
+to change the layout. Whatever your `dock.js` adds is yours to name.
 
 | selector | element |
 |----------|---------|
@@ -104,9 +143,9 @@ change the layout.
 | `.hero-copy` `.eyebrow` `h1` `.top-meta` | hero copy |
 | `.dock` `.dock-head` `.dock-heading` `.dock-title` | link dock |
 | `.filters` `.filter-btn` `.filter-btn.is-active` | category tabs |
-| `.ticker-wrap` `.ticker` `.ticker-a` `.ticker-b` | ticker rows |
+| `.launcher` | core's plain grid of links |
 | `.link-tile` `.tile-icon-frame` `.tile-icon` `.tile-copy` `.tile-name` `.tile-domain` `.tile-arrow` | one link |
-| `html.no-background` | set when the background failed |
+| `html.no-background` `html.no-dock` | set when the background or the dock failed |
 | `html[data-theme="<id>"]` | the active theme id |
 
 `.brand`, `.filter-btn` and `.link-tile` shrink slightly while pressed. Core
@@ -117,5 +156,4 @@ While pressed, core uses `.brand::after`, `.filter-btn::before` and
 `.link-tile::after` to keep the hit area full size, so decorate the other
 pseudo-element.
 
-Phone layout switches at `max-width: 640px`. Tile widths are measured by the
-dock script at runtime, so changing `--tile-width` or padding is safe.
+Phone layout switches at `max-width: 640px`.

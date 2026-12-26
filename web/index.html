@@ -5,8 +5,8 @@
   Layers:
   - Content: the copy below and the links, both from state.json (edit at /admin).
   - Skin:    the active theme's stylesheets, injected below core.css.
-  - Layout:  this markup + /core/dock.js (the ticker). Fixed for now; its class
-             names are the contract themes style against (see THEMING.md).
+  - Dock:    the theme's JS module, given the links by /core/dock.js. Without
+             one, core shows a plain grid of links.
   The background is the theme's JS module, mounted on canvas#scene by
   /core/theme.js. Switching theme = save in /admin, then reload.
 -->
@@ -65,7 +65,9 @@
       </section>
     </main>
 
-    <section class="dock" id="dock" aria-labelledby="dock-title">
+    <!-- The theme's dock.js fills this. -->
+    <section class="dock" id="dock" aria-labelledby="dock-title"
+             data-module="{{.Dock}}" data-params="{{.Params}}">
       <div class="dock-head">
         <div class="dock-heading">
           <div>
@@ -73,11 +75,6 @@
           </div>
         </div>
         <div class="filters" role="tablist" aria-label="Link categories"></div>
-      </div>
-
-      <div class="ticker-wrap">
-        <nav class="ticker ticker-a" aria-label="Pinned websites row one"></nav>
-        <nav class="ticker ticker-b" aria-label="Pinned websites row two"></nav>
       </div>
     </section>
   </div>

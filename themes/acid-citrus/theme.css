@@ -1,0 +1,148 @@
+/*
+  Acid Citrus — skin
+  ---------------------------------------------------------------------------
+  Loaded after /core/core.css and dock.css, which holds the vending machine.
+  Three inks (yellow, fluorescent pink, blue) on paper. Flat: no blur, no glow.
+*/
+
+@font-face { /* Latin and kana only; other characters fall back to a system font */
+  font-family: "Dela Gothic One";
+  src: url("./assets/fonts/DelaGothicOne-kana.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Zen Kaku Gothic New";
+  font-weight: 500;
+  src: url("./assets/fonts/ZenKakuGothicNew-latin-500.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Zen Kaku Gothic New";
+  font-weight: 700;
+  src: url("./assets/fonts/ZenKakuGothicNew-latin-700.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Zen Kaku Gothic New";
+  font-weight: 900;
+  src: url("./assets/fonts/ZenKakuGothicNew-latin-900.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  font-weight: 500;
+  src: url("./assets/fonts/DMMono-latin-500.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* ---- Level 1: tokens --------------------------------------------------- */
+
+:root {
+  --font-display: "Dela Gothic One", "Arial Black", sans-serif;
+  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --font-digits: "DM Mono", ui-monospace, monospace;
+
+  --yellow: #ffe20a;
+  --pink: #ff4d8f;
+  --pale-pink: #ff7fae;
+  --orange: #ff8a3c; /* yellow and pink overprinted */
+  --blue: #1c2f9c;
+  --paper: #fffbf0;
+
+  --color-bg: var(--yellow);
+  --color-text: var(--blue);
+  --color-text-muted: var(--blue);
+  --color-text-faint: var(--blue);
+  --color-primary: var(--blue);
+  --color-primary-hover: var(--blue);
+  --color-secondary: var(--pink);
+  --glass-fill: var(--yellow);
+  --glass-fill-strong: var(--pale-pink);
+  --glass-shadow: none;
+  --dock-bg: var(--blue);
+  --radius-tile: 999px;
+  --radius-icon: 50%;
+}
+
+:focus-visible { outline-color: var(--pink); }
+
+/* ---- Level 2: hero ----------------------------------------------------- */
+
+.top-info { padding: clamp(1rem, 1.6vw, 1.75rem); }
+.brand-jp { font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); }
+.brand-en { font-family: var(--font-body); font-size: 0.875rem; font-weight: 700; }
+
+.brand:hover .brand-jp,
+.brand:focus-visible .brand-jp { text-shadow: 3px 2px var(--pale-pink); }
+
+.hero-copy {
+  justify-items: start;
+  gap: 0.5rem;
+  margin-bottom: 0;
+}
+
+.eyebrow {
+  padding: 0.1em 0.6em;
+  border-radius: 99px;
+  background: var(--paper);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+h1 {
+  max-width: 8em;
+  font-size: clamp(2.2rem, 1rem + 4.2vw, 5rem);
+  line-height: 0.98;
+}
+
+.top-meta {
+  padding: 0 0.4em;
+  background: var(--yellow);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ---- Level 2: title and tabs ----------------------------------------------------- */
+
+.dock-title { color: var(--yellow); }
+
+.filter-btn {
+  padding-inline: 1rem;
+  border-radius: 99px;
+  background: var(--blue);
+  box-shadow: inset 0 0 0 2px var(--paper);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.filter-btn:hover,
+.filter-btn:focus-visible { background: var(--paper); color: var(--blue); }
+.filter-btn.is-active { background: var(--pale-pink); box-shadow: none; color: var(--blue); }
+
+/* ---- phone: core's launcher -------------------------------------------- */
+
+@media (max-width: 640px) {
+  h1 { font-size: 2.1rem; }
+
+  /* core's fade greys out the first tab on a light pill */
+  .filters {
+    mask-image: none;
+    -webkit-mask-image: none;
+    scrollbar-width: none;
+  }
+
+  .link-tile {
+    grid-template-columns: 38px minmax(0, 1fr);
+    padding-right: 1.1rem;
+    padding-left: 0.6rem;
+  }
+
+  .link-tile:active { background: var(--pale-pink); }
+  .tile-icon-frame { width: 38px; height: 38px; background: var(--paper); }
+  .tile-name { font-weight: 900; }
+  .tile-arrow { display: none; }
+}

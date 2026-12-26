@@ -312,10 +312,10 @@ h1 {
 
   .dock-title { font-size: 1.35rem; }
 
-  .ticker-wrap { scrollbar-color: rgba(255,45,149,0.34) transparent; }
-  .ticker-wrap::-webkit-scrollbar { width: 2px; }
-  .ticker-wrap::-webkit-scrollbar-track { background: transparent; }
-  .ticker-wrap::-webkit-scrollbar-thumb {
+  .launcher { scrollbar-color: rgba(255,45,149,0.34) transparent; }
+  .launcher::-webkit-scrollbar { width: 2px; }
+  .launcher::-webkit-scrollbar-track { background: transparent; }
+  .launcher::-webkit-scrollbar-thumb {
     background: linear-gradient(180deg, rgba(255,45,149,0.38), rgba(5,217,232,0.34));
     border-radius: 999px;
   }

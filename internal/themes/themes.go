@@ -24,9 +24,10 @@ type Manifest struct {
 	Background string `json:"background,omitempty"`
 	// Styles are stylesheets, relative to the theme directory, loaded in order.
 	Styles []string `json:"styles"`
-	// Layout is reserved. Only "ticker" (the built-in dock) exists today.
-	Layout string `json:"layout,omitempty"`
-	// Params is passed to mount() as ctx.params. Not shared with CSS.
+	// Dock is a JS module, relative to the theme directory, exporting
+	// mount(dock, ctx). Optional: without it, core shows a plain grid of links.
+	Dock string `json:"dock,omitempty"`
+	// Params is passed to both mount() functions as ctx.params. Not shared with CSS.
 	Params json.RawMessage `json:"params,omitempty"`
 	// Colors are the theme's two main colours, "#rrggbb": first and second.
 	// Optional. Only /admin reads them, to tint itself; the theme's own CSS and
@@ -118,16 +119,10 @@ func readManifest(tfs fs.FS) (Manifest, error) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return Manifest{}, fmt.Errorf("theme.json: %w", err)
 	}
-	if m.Layout == "" {
-		m.Layout = "ticker"
-	}
-	if m.Layout != "ticker" {
-		return Manifest{}, fmt.Errorf("layout %q is not supported yet (only \"ticker\")", m.Layout)
-	}
 	if len(m.Params) == 0 {
 		m.Params = json.RawMessage("{}")
 	}
-	for _, p := range append([]string{m.Background}, m.Styles...) {
+	for _, p := range append([]string{m.Background, m.Dock}, m.Styles...) {
 		if p != "" && !fs.ValidPath(path.Clean(p)) {
 			return Manifest{}, fmt.Errorf("bad path %q", p)
 		}

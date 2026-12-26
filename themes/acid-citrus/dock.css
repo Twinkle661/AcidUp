@@ -1,0 +1,327 @@
+/*
+  Acid Citrus — the vending machine. Sizes here and in dock.js go together.
+  Phones do not see any of this: they get core's launcher.
+*/
+
+.vend-rim,
+.vend-badge,
+.vend-display,
+.vend-case,
+.vend-fizz { display: none; }
+
+@media (min-width: 641px) {
+  .dock {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    grid-template-rows: auto auto;
+    row-gap: 1rem;
+    padding: 2rem clamp(1rem, 1.6vw, 1.75rem) 1.2rem;
+  }
+
+  .dock-head {
+    z-index: 2; /* over the case: a badge may hang over its edge */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    min-width: 0;
+  }
+
+  .dock-heading { padding: 0; }
+
+  .filters {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 0;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .filter-btn { min-height: 44px; font-size: 0.875rem; }
+
+  /* What the machine says: the hovered link's domain, or the open tab. */
+  .vend-display {
+    display: block;
+    margin-left: auto;
+    min-width: 15em;
+    max-width: 24em;
+    min-height: 2.5em;
+    padding: 0.5em 0.95em;
+    overflow: hidden;
+    font: 500 0.9375rem/1.5 var(--font-digits);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: #0b1247;
+    color: var(--yellow);
+  }
+
+  .vend-rim,
+  .vend-badge {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .vend-fizz {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* The window. Its height is fixed: 172 for drinks, 16 of belt, 62 of labels. */
+  .vend-case {
+    display: block;
+    position: relative;
+    z-index: 1;
+    height: 250px;
+    overflow: hidden;
+    overflow: clip; /* unlike hidden, focus cannot scroll it */
+    background: var(--paper);
+    border-radius: 10px;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  .vend-case:active { cursor: grabbing; }
+
+  .vend-glass {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 172px;
+    pointer-events: none;
+  }
+
+  /* Belt, trays, drinks, names and lamps: one layer, and the only one that travels. */
+  .vend-train {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 180px;
+    will-change: transform;
+  }
+
+  /* --stripe is set by dock.js, so that the pattern repeats once per third of a place. */
+  .vend-belt {
+    position: absolute;
+    top: 172px;
+    height: 16px;
+    background: repeating-linear-gradient(115deg,
+      var(--blue) 0 var(--stripe), var(--pale-pink) var(--stripe) calc(var(--stripe) * 2));
+  }
+
+  .vend-slot {
+    position: absolute;
+    top: 0;
+    height: 250px;
+    display: grid;
+    grid-template-rows: 172px 16px 62px;
+    text-align: center;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  .vend-slot::after { /* tray */
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 168px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--pink);
+  }
+
+  .vend-slot:not([href]) { pointer-events: none; }
+  .vend-slot:focus-visible { outline-offset: -3px; }
+
+  /* dock.js rocks the drink with rotate/translate; transform is free for hover. */
+  .vend-drink {
+    position: relative;
+    align-self: end;
+    justify-self: center;
+    width: 74px;
+    height: 158px;
+    transform-origin: 50% 100%;
+    transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .vend-drink svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .vend-body, .vend-disc { stroke: var(--blue); stroke-width: 3; stroke-linejoin: round; }
+  .vend-cap, .vend-dot { fill: var(--blue); }
+  .vend-disc { fill: var(--paper); }
+  .vend-drink[data-ink="1"] .vend-body { fill: var(--yellow); }
+  .vend-drink[data-ink="2"] .vend-body { fill: var(--pale-pink); }
+  .vend-drink[data-ink="3"] .vend-body { fill: #ffffff; }
+  .vend-drink[data-ink="4"] .vend-body { fill: var(--orange); }
+
+  .vend-icon {
+    position: absolute;
+    left: 24px;
+    top: 83px;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+
+  .vend-slot:hover .vend-drink,
+  .vend-slot:focus-visible .vend-drink { transform: translateY(-9px) rotate(-5deg) scale(1.04); }
+
+  .vend-slot:active .vend-drink {
+    transform: translateY(26px) rotate(7deg);
+    transition: transform 0.22s cubic-bezier(0.6, 0, 1, 0.6);
+  }
+
+  .vend-tag {
+    grid-row: 3;
+    display: grid;
+    grid-template-rows: 1fr 9px;
+    align-items: center;
+    justify-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 6px 2px 9px;
+  }
+
+  .vend-name {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: clamp(12px, 0.95vw, 15px);
+    font-weight: 900;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .vend-lamp {
+    width: 34px;
+    height: 9px;
+    border-radius: 9px;
+    background: var(--blue);
+    animation: vend-lamp 6.4s infinite;
+    animation-delay: var(--late, 0s);
+  }
+
+  .vend-slot:hover .vend-lamp { background: var(--pink); animation: none; }
+
+  @keyframes vend-lamp {
+    0%, 5% { background: var(--pink); }
+    9%, 100% { background: var(--blue); }
+  }
+}
+
+/* ---- artwork ------------------------------------------------------------ */
+
+@media (min-width: 641px) {
+  /*
+    Not quite opaque on purpose. Behind a fully opaque dock, Chromium's software
+    compositor drops the wrong part of the background canvas.
+  */
+  .dock { background: #1c2f9cfe; }
+
+  /* awning */
+  .dock::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 22px;
+    background:
+      linear-gradient(var(--pink) 0 8px, transparent 0),
+      radial-gradient(circle at 14px 8px, var(--pink) 13.5px, transparent 14px) 0 0 / 56px 100%,
+      radial-gradient(circle at 42px 8px, var(--paper) 13.5px, transparent 14px) 0 0 / 56px 100%;
+  }
+
+  /* halftone, denser to the right */
+  .dock::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 24px 0 0;
+    background: radial-gradient(circle, #4a63de 2.6px, transparent 3px) 0 0 / 9px 9px;
+    mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.25), #000 92%);
+    -webkit-mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.25), #000 92%);
+    pointer-events: none;
+  }
+
+  /* the awning is the lid of the soda */
+  .vend-fizz { clip-path: inset(22px 0 0); }
+
+  /* rubber curtains at both ends of the belt */
+  .vend-case::before,
+  .vend-case::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 172px;
+    background: repeating-linear-gradient(90deg, var(--blue) 0 6px, var(--pink) 6px 8px);
+    pointer-events: none;
+  }
+
+  .vend-case::after { right: 0; left: auto; }
+
+  .vend-slot:hover .vend-tag,
+  .vend-slot:focus-visible .vend-tag { background: var(--yellow); }
+
+  /* two slices on the rim of the window, turning slowly */
+  .vend-rim {
+    right: 250px;
+    bottom: -1rem;
+    width: 400px;
+    height: 92px;
+    overflow: hidden;
+  }
+
+  .vend-rim::before,
+  .vend-rim::after {
+    content: "";
+    position: absolute;
+    background: url("./assets/lemon.svg") center / 100%;
+    animation: turn 48s linear infinite;
+  }
+
+  .vend-rim::before { left: 10px; bottom: -80px; width: 160px; height: 160px; }
+
+  .vend-rim::after {
+    left: 144px;
+    bottom: -52px;
+    width: 104px;
+    height: 104px;
+    background-image: url("./assets/grapefruit.svg");
+    animation: turn 34s linear infinite reverse;
+  }
+
+  @keyframes turn { to { transform: rotate(360deg); } }
+
+  /* "extra fizzy"; outlined, so it needs no font */
+  .vend-badge {
+    top: -46px;
+    right: 262px;
+    width: 118px;
+    height: 118px;
+    background: url("./assets/badge.svg") center / 100%;
+    transform: rotate(-11deg);
+  }
+}
+
+/* Make room for the tabs. */
+@media (max-width: 1420px) {
+  .vend-badge { display: none; }
+  .vend-rim { width: 250px; }
+}
+
+@media (max-width: 1260px) { .vend-rim { display: none; } }
