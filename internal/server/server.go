@@ -1,6 +1,7 @@
 // Package server wires the HTTP routes.
 //
 //	GET  /                      start page (server-rendered shell)
+//	GET  /?preview=<theme id>   the same page in another theme; saves nothing
 //	GET  /admin                 editor                         [auth]
 //	GET  /api/state             links, copy, theme (+ resolved icon URLs)
 //	PUT  /api/state             replace state, If-Match required [auth]
@@ -88,6 +89,13 @@ type pageData struct {
 
 func (s *server) page(w http.ResponseWriter, r *http.Request) {
 	st, _ := s.Store.Get()
+	if id := r.URL.Query().Get("preview"); id != "" {
+		if !s.Themes.Exists(id) {
+			http.NotFound(w, r)
+			return
+		}
+		st.Theme = id
+	}
 	data := pageData{Content: st.Content, ThemeID: st.Theme, Params: "{}"}
 	if t, ok := s.Themes.Get(st.Theme); ok {
 		base := "/themes/" + t.ID + "/"
@@ -183,15 +191,16 @@ func QueueFavicons(f *icons.Favicons, st store.State) {
 }
 
 type themeInfo struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Builtin bool   `json:"builtin"`
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	Builtin bool     `json:"builtin"`
+	Colors  []string `json:"colors,omitempty"` // two "#rrggbb" values, or absent
 }
 
 func (s *server) listThemes(w http.ResponseWriter, r *http.Request) {
 	out := []themeInfo{}
 	for _, t := range s.Themes.List() {
-		out = append(out, themeInfo{ID: t.ID, Name: t.Manifest.Name, Builtin: t.Builtin})
+		out = append(out, themeInfo{ID: t.ID, Name: t.Manifest.Name, Builtin: t.Builtin, Colors: t.Manifest.Colors})
 	}
 	writeJSON(w, http.StatusOK, out)
 }

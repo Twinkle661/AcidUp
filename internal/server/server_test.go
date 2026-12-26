@@ -31,6 +31,8 @@ func newTestServer(t *testing.T, authCfg config.Auth) (http.Handler, *store.Stor
 	builtin := fstest.MapFS{
 		"demo/theme.json":   {Data: []byte(`{"name":"Demo","background":"bg.js","styles":["a.css"],"params":{"k":1}}`)},
 		"demo/a.css":        {Data: []byte("a{}")},
+		"tinted/theme.json": {Data: []byte(`{"name":"Tinted","styles":["t.css"],"colors":["#05d9e8","#FF2D95"]}`)},
+		"badhue/theme.json": {Data: []byte(`{"name":"Bad hue","colors":["red"]}`)},
 		"broken/theme.json": {Data: []byte(`{"layout":"grid"}`)},
 	}
 	vendor := fstest.MapFS{"three@1/three.js": {Data: []byte("export{}")}}
@@ -75,6 +77,44 @@ func TestIndexRendersEscapedContentAndTheme(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("index missing %s\n%s", want, body)
 		}
+	}
+}
+
+func TestPreviewRendersOtherThemeWithoutSaving(t *testing.T) {
+	h, st := newTestServer(t, config.Auth{})
+	rec := do(h, "GET", "/?preview=tinted", nil, nil)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `href="/themes/tinted/t.css"`) {
+		t.Fatalf("preview: %d %s", rec.Code, rec.Body)
+	}
+	if cur, _ := st.Get(); cur.Theme != "demo" {
+		t.Fatalf("preview changed the saved theme to %q", cur.Theme)
+	}
+	if rec := do(h, "GET", "/", nil, nil); !strings.Contains(rec.Body.String(), "/themes/demo/a.css") {
+		t.Fatal("start page no longer uses the saved theme")
+	}
+	for _, id := range []string{"nope", "broken", "../demo"} {
+		if rec := do(h, "GET", "/?preview="+id, nil, nil); rec.Code != http.StatusNotFound {
+			t.Errorf("preview=%s: %d, want 404", id, rec.Code)
+		}
+	}
+}
+
+func TestThemeColors(t *testing.T) {
+	h, _ := newTestServer(t, config.Auth{})
+	var list []themeInfo
+	json.Unmarshal(do(h, "GET", "/api/themes", nil, nil).Body.Bytes(), &list)
+	got := map[string][]string{}
+	for _, th := range list {
+		got[th.ID] = th.Colors
+	}
+	if len(got) != 3 {
+		t.Fatalf("themes: %v (bad colours must not hide a theme, a bad layout must)", got)
+	}
+	if c := got["tinted"]; len(c) != 2 || c[0] != "#05d9e8" || c[1] != "#FF2D95" {
+		t.Errorf("tinted: %v", c)
+	}
+	if got["demo"] != nil || got["badhue"] != nil {
+		t.Errorf("missing or malformed colours should be absent: %v", got)
 	}
 }
 
@@ -140,8 +180,13 @@ func TestThemesListSkipsBroken(t *testing.T) {
 	h, _ := newTestServer(t, config.Auth{})
 	var list []themeInfo
 	json.Unmarshal(do(h, "GET", "/api/themes", nil, nil).Body.Bytes(), &list)
-	if len(list) != 1 || list[0].ID != "demo" {
-		t.Fatalf("got %+v", list)
+	for _, th := range list {
+		if th.ID == "broken" {
+			t.Fatalf("got %+v", list)
+		}
+	}
+	if len(list) == 0 {
+		t.Fatal("no themes listed")
 	}
 }
 

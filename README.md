@@ -65,6 +65,20 @@ reserved for a future cookie/session method.
 > auth is off **and** the service is reachable from the internet, anyone can
 > make it fetch arbitrary URLs. Keep auth on in that case, or turn fetching off.
 
+## Editing
+
+`/admin` has two modes over the same data:
+
+- **Groups** (default): pick a group, paste an address to add a link to it,
+  select a link to edit it, drag to reorder or move between groups.
+- **Text**: everything as plain text, for bulk edits. Mistakes are listed by
+  line and block saving. This format exists only in the browser; the service
+  still stores `state.json`. Not offered on phone-width screens.
+
+The theme page previews a theme by loading `/?preview=<theme id>`, which renders
+the start page in that theme without saving anything. The editor tints itself
+with the active theme's two `colors` (see [THEMING.md](THEMING.md)).
+
 ## Data directory
 
 ```

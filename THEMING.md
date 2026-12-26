@@ -26,6 +26,7 @@ replaces it. New theme directories show up in `/admin` without a restart.
   "background": "background.js",
   "styles": ["theme.css", "glitch.css"],
   "layout": "ticker",
+  "colors": ["#05d9e8", "#ff2d95"],
   "params": {}
 }
 ```
@@ -36,7 +37,22 @@ replaces it. New theme directories show up in `/admin` without a restart.
 | `background` | Optional. A JS module, relative to the theme directory. |
 | `styles`     | Stylesheets, relative to the theme directory, loaded after `core.css` in this order. |
 | `layout`     | Reserved. Only `"ticker"` exists; any other value makes the theme invalid. |
+| `colors`     | Optional. The theme's two main colours as `"#rrggbb"`. `/admin` tints itself with them; see below. |
 | `params`     | Any JSON. Passed to `mount()` only. It is not exposed to CSS. |
+
+### `colors`
+
+`/admin` never loads theme CSS, so it keeps working whatever a theme does. It
+only borrows these two colours: the first for surfaces, selection and buttons,
+the second for headings. It takes the hue and a capped amount of saturation,
+and sets lightness itself, so any pair stays readable in light and dark mode.
+Without `colors` (or with a malformed value) the editor is grey.
+
+They are not passed to your CSS or to `mount()`. If you change the theme's
+palette, change them here too.
+
+To check a theme without switching to it, open `/?preview=<id>`. The theme
+page in `/admin` shows the same thing.
 
 ## Background: `mount(canvas, ctx)`
 
