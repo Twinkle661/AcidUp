@@ -6,6 +6,5 @@ data
 config.yaml
 .env
 compose.yaml
-References
 *.md
 !README.md

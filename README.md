@@ -56,16 +56,7 @@ docker build -t acidup .         # or `build: .` in compose.yaml
 ### First start
 
 On first start, with no `state.json` yet, the service writes the built-in
-seed (`seed/`). To bring over links from the old static site instead:
-
-```sh
-acidup import -links /path/to/old/site/acid-links     # add -force to overwrite
-# in compose:
-docker compose run --rm -v /path/to/old/site:/old:ro acidup import -links /old/acid-links
-```
-
-The import keeps the `_index.json` order, appends files that `_index.json`
-forgot, skips files it lists that are missing, and copies local icons.
+seed (`seed/`).
 
 ## Configuration
 
@@ -160,7 +151,6 @@ go run ./scripts/demo -out _site   # the static demo, for a web server's root
 Layout: `cmd/acidup` (entry point), `internal/{config,store,auth,icons,themes,server}`,
 `web/` (core page and admin), `themes/` (built-in themes), `third_party/`
 (browser libraries, served at `/vendor/`), `seed/`.
-`References/` holds earlier prototypes and is not served.
 
 ## Licences
 
@@ -172,7 +162,7 @@ each licence is next to the files:
 | [three.js](https://threejs.org) | MIT |
 | [Draco](https://github.com/google/draco) decoder | Apache 2.0 |
 | Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG) | SIL OFL 1.1 |
-| [Head of Michelangelo's David](https://open.smk.dk/en/artwork/image/KAS2232), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed) | CC0 |
+| [Head of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed) | [CC0](https://artsandculture.google.com/story/statens-museum-for-kunst-scan-the-world/rwUhtTot74dGvg) |
 
 The logos in the sample links belong to their owners and only identify those
 services.

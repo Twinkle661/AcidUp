@@ -1,7 +1,6 @@
 // Command acidup serves the Acyd start page.
 //
 //	acidup [serve]                         run the server (default)
-//	acidup import -links DIR [-force]      convert an old acid-links/ directory into state.json
 //	acidup healthcheck                     exit 0 if the local server answers /healthz
 package main
 
@@ -36,12 +35,10 @@ func main() {
 	switch cmd {
 	case "serve":
 		err = serve()
-	case "import":
-		err = runImport(args)
 	case "healthcheck":
 		err = healthcheck()
 	default:
-		err = fmt.Errorf("unknown command %q (serve, import, healthcheck)", cmd)
+		err = fmt.Errorf("unknown command %q (serve, healthcheck)", cmd)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "acidup:", err)

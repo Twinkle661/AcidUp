@@ -3,8 +3,7 @@
   ---------------------------------------------------------------------------
   Loaded after /core/core.css. Level 1: token values in :root.
   Level 2: visual rules on the core class names. Layout stays in core.css.
-  Palette mirrors References/acid-vapor-space.html: violet-black void,
-  electric cyan, hot pink, neon purple, acid green.
+  Palette: violet-black void, electric cyan, hot pink, neon purple, acid green.
 */
 
 @font-face {

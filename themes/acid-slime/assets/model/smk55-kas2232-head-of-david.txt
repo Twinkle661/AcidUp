@@ -1,5 +1,6 @@
 Head of Michelangelo's David, plaster cast, KAS2232
-SMK - Statens Museum for Kunst (National Gallery of Denmark), released as CC0.
-https://open.smk.dk/en/artwork/image/KAS2232
-https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645
+SMK - Statens Museum for Kunst (National Gallery of Denmark), with Scan the World.
+Source: https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645
+Licence: CC0, listed as "Bust of Michelangelo's David (CC0)" by Scan the World at
+https://artsandculture.google.com/story/statens-museum-for-kunst-scan-the-world/rwUhtTot74dGvg
 Simplified and Draco-compressed for the web.
