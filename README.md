@@ -7,8 +7,12 @@ A self-hosted start page: a WebGL background behind a scrolling link dock.
 **[Live demo](https://twinkle661.github.io/AcidUp/)** · [editor](https://twinkle661.github.io/AcidUp/admin/)
 
 It ships as one Go binary with everything embedded (page, three.js, fonts,
-the default theme), so it works fully offline. Links, page copy and the
+the built-in themes), so it works fully offline. Links, page copy and the
 active theme are edited in the browser at `/admin`.
+
+Two themes are built in: **Acid Slime**, a neon tunnel above a scrolling dock,
+and **Acid Citrus**, printed fruit above a soda machine. To make your own, see
+[THEMING.md](THEMING.md).
 
 ## Use it without hosting
 
@@ -166,7 +170,7 @@ each licence is next to the files:
 |------|---------|
 | [three.js](https://threejs.org) | MIT |
 | [Draco](https://github.com/google/draco) decoder | Apache 2.0 |
-| Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG) | SIL OFL 1.1 |
+| Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG), Dela Gothic One, Zen Kaku Gothic New, DM Mono | SIL OFL 1.1 |
 | [Head of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed) | [CC0](https://artsandculture.google.com/story/statens-museum-for-kunst-scan-the-world/rwUhtTot74dGvg) |
 
 The logos in the sample links belong to their owners and only identify those

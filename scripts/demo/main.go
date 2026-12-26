@@ -90,9 +90,10 @@ func build(out, base string, wait time.Duration) error {
 		fav = fetchFavicons(dir, st, wait)
 	}
 
+	registry := themes.NewRegistry(acidup.Themes(), "")
 	h, err := server.New(server.Deps{
 		Web: acidup.Web(), Vendor: acidup.Vendor(), Store: st,
-		Themes: themes.NewRegistry(acidup.Themes(), ""),
+		Themes: registry,
 		Icons:  dir, Favicons: fav, Auth: auth.New(config.Auth{}),
 	})
 	if err != nil {
@@ -100,12 +101,20 @@ func build(out, base string, wait time.Duration) error {
 	}
 
 	fix := func(name string, data []byte) []byte { return rebase(name, data, base) }
-	for url, file := range map[string]string{
+	pages := map[string]string{
 		"/":           "index.html",
 		"/admin":      "admin/index.html",
 		"/api/state":  "api/state.json",
 		"/api/themes": "api/themes.json",
-	} {
+	}
+	// The service renders the page per theme; here each theme gets its own copy,
+	// and shim.js goes to the right one.
+	ids := []string{}
+	for _, t := range registry.List() {
+		ids = append(ids, t.ID)
+		pages["/?preview="+t.ID] = "t/" + t.ID + "/index.html"
+	}
+	for url, file := range pages {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, url, nil))
 		if rec.Code != http.StatusOK {
@@ -119,7 +128,7 @@ func build(out, base string, wait time.Duration) error {
 			return err
 		}
 	}
-	if err := write(filepath.Join(out, "demo.js"), []byte(strings.ReplaceAll(shim, "__BASE__", base))); err != nil {
+	if err := write(filepath.Join(out, "demo.js"), []byte(strings.NewReplacer("__BASE__", base, "__THEMES__", strings.Join(ids, " ")).Replace(shim))); err != nil {
 		return err
 	}
 

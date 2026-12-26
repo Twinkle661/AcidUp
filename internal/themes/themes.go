@@ -12,6 +12,7 @@ import (
 	"os"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -24,7 +25,7 @@ type Manifest struct {
 	Background string `json:"background,omitempty"`
 	// Styles are stylesheets, relative to the theme directory, loaded in order.
 	Styles []string `json:"styles"`
-	// Layout is reserved. Only "ticker" (the built-in dock) exists today.
+	// Layout picks the dock: "ticker" (default) or "vending". See Layouts.
 	Layout string `json:"layout,omitempty"`
 	// Params is passed to mount() as ctx.params. Not shared with CSS.
 	Params json.RawMessage `json:"params,omitempty"`
@@ -33,6 +34,10 @@ type Manifest struct {
 	// background keep their colours to themselves.
 	Colors []string `json:"colors,omitempty"`
 }
+
+// Layouts are the docks the core page can render. web/index.html decides what
+// each one loads.
+var Layouts = []string{"ticker", "vending"}
 
 type Theme struct {
 	ID       string
@@ -121,8 +126,8 @@ func readManifest(tfs fs.FS) (Manifest, error) {
 	if m.Layout == "" {
 		m.Layout = "ticker"
 	}
-	if m.Layout != "ticker" {
-		return Manifest{}, fmt.Errorf("layout %q is not supported yet (only \"ticker\")", m.Layout)
+	if !slices.Contains(Layouts, m.Layout) {
+		return Manifest{}, fmt.Errorf("unknown layout %q (want one of %q)", m.Layout, Layouts)
 	}
 	if len(m.Params) == 0 {
 		m.Params = json.RawMessage("{}")

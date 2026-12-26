@@ -1,0 +1,8 @@
+{
+  "name": "Acid Citrus",
+  "background": "background.js",
+  "styles": ["theme.css"],
+  "layout": "vending",
+  "colors": ["#1c2f9c", "#ff4d8f"],
+  "params": {}
+}

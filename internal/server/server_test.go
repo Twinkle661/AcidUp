@@ -24,16 +24,17 @@ func newTestServer(t *testing.T, authCfg config.Auth) (http.Handler, *store.Stor
 	t.Helper()
 	dir := t.TempDir()
 	web := fstest.MapFS{
-		"index.html":    {Data: []byte(`<title>{{.Content.PageTitle}}</title>{{range .Styles}}<link href="{{.}}">{{end}}<canvas data-module="{{.Background}}" data-params="{{.Params}}">`)},
+		"index.html":    {Data: []byte(`<title>{{.Content.PageTitle}}</title>{{range .Styles}}<link href="{{.}}">{{end}}<canvas data-module="{{.Background}}" data-params="{{.Params}}" data-layout="{{.Layout}}">`)},
 		"admin.html":    {Data: []byte("admin")},
 		"core/core.css": {Data: []byte("body{}")},
 	}
 	builtin := fstest.MapFS{
-		"demo/theme.json":   {Data: []byte(`{"name":"Demo","background":"bg.js","styles":["a.css"],"params":{"k":1}}`)},
-		"demo/a.css":        {Data: []byte("a{}")},
-		"tinted/theme.json": {Data: []byte(`{"name":"Tinted","styles":["t.css"],"colors":["#05d9e8","#FF2D95"]}`)},
-		"badhue/theme.json": {Data: []byte(`{"name":"Bad hue","colors":["red"]}`)},
-		"broken/theme.json": {Data: []byte(`{"layout":"grid"}`)},
+		"demo/theme.json":    {Data: []byte(`{"name":"Demo","background":"bg.js","styles":["a.css"],"params":{"k":1}}`)},
+		"demo/a.css":         {Data: []byte("a{}")},
+		"tinted/theme.json":  {Data: []byte(`{"name":"Tinted","styles":["t.css"],"colors":["#05d9e8","#FF2D95"]}`)},
+		"badhue/theme.json":  {Data: []byte(`{"name":"Bad hue","colors":["red"]}`)},
+		"vending/theme.json": {Data: []byte(`{"name":"Vending","layout":"vending"}`)},
+		"broken/theme.json":  {Data: []byte(`{"layout":"grid"}`)},
 	}
 	vendor := fstest.MapFS{"three@1/three.js": {Data: []byte("export{}")}}
 
@@ -99,6 +100,18 @@ func TestPreviewRendersOtherThemeWithoutSaving(t *testing.T) {
 	}
 }
 
+func TestThemePicksLayout(t *testing.T) {
+	h, _ := newTestServer(t, config.Auth{})
+	for path, want := range map[string]string{
+		"/":                 `data-layout="ticker"`, // the default when theme.json names none
+		"/?preview=vending": `data-layout="vending"`,
+	} {
+		if body := do(h, "GET", path, nil, nil).Body.String(); !strings.Contains(body, want) {
+			t.Errorf("GET %s: missing %s\n%s", path, want, body)
+		}
+	}
+}
+
 func TestThemeColors(t *testing.T) {
 	h, _ := newTestServer(t, config.Auth{})
 	var list []themeInfo
@@ -107,7 +120,7 @@ func TestThemeColors(t *testing.T) {
 	for _, th := range list {
 		got[th.ID] = th.Colors
 	}
-	if len(got) != 3 {
+	if len(got) != 4 {
 		t.Fatalf("themes: %v (bad colours must not hide a theme, a bad layout must)", got)
 	}
 	if c := got["tinted"]; len(c) != 2 || c[0] != "#05d9e8" || c[1] != "#FF2D95" {

@@ -1,8 +1,8 @@
 # Writing a theme
 
 A theme changes how the start page **looks**: the background and the skin.
-The **layout** (the markup and the ticker dock) belongs to the core and is the
-same for every theme. The **content** (links, page copy) lives in `state.json`
+The **layout** (the markup and how the dock behaves) belongs to the core; a
+theme picks one of the [layouts](#layouts) by name. The **content** (links, page copy) lives in `state.json`
 and is edited at `/admin`.
 
 ```
@@ -36,7 +36,7 @@ replaces it. New theme directories show up in `/admin` without a restart.
 | `name`       | Shown in the admin theme menu. |
 | `background` | Optional. A JS module, relative to the theme directory. |
 | `styles`     | Stylesheets, relative to the theme directory, loaded after `core.css` in this order. |
-| `layout`     | Reserved. Only `"ticker"` exists; any other value makes the theme invalid. |
+| `layout`     | `"ticker"` (default) or `"vending"`, see [Layouts](#layouts). Any other value makes the theme invalid. |
 | `colors`     | Optional. The theme's two main colours as `"#rrggbb"`. `/admin` tints itself with them; see below. |
 | `params`     | Any JSON. Passed to `mount()` only. It is not exposed to CSS. |
 
@@ -54,6 +54,17 @@ palette, change them here too.
 To check a theme without switching to it, open `/?preview=<id>`. The theme
 page in `/admin` shows the same thing.
 
+## Layouts
+
+| name      | dock | files |
+|-----------|------|-------|
+| `ticker`  | Two rows of tiles that scroll in opposite directions. | `dock.js` |
+| `vending` | Drinks on a conveyor belt behind glass, one per link. | `vending.js`, `vending.css` |
+
+Below 641px every layout is the same launcher, so style the `ticker` class names
+for phones whichever one you pick. `themes/acid-citrus` uses `vending`,
+`themes/acid-slime` uses `ticker`.
+
 ## Background: `mount(canvas, ctx)`
 
 ```js
@@ -68,6 +79,10 @@ export function mount(canvas, { params, baseUrl }) {
 - `mount` may be `async`. If it throws, the page adds the `no-background`
   class to `<html>` and carries on without a background.
 - There is no `unmount`. Switching theme reloads the page.
+- Keep each frame short. The dock is animated on the same page, so a shader that
+  holds the GPU for long makes it stutter, even at a low frame rate. A slow one
+  can be painted off screen in strips over several frames, as
+  `themes/acid-citrus/background.js` does.
 
 The import map resolves `three` and `three/addons/…` to the vendored
 three.js 0.166.1. Only the addons listed in `scripts/vendor-three.sh` are
@@ -116,6 +131,33 @@ to turn it off. If you set `transition` on these, include `scale`, or it snaps.
 While pressed, core uses `.brand::after`, `.filter-btn::before` and
 `.link-tile::after` to keep the hit area full size, so decorate the other
 pseudo-element.
+
+### The `vending` layout
+
+Set these in `:root`. Defaults are at the top of `web/core/vending.css`.
+
+| property | what it colours |
+|----------|-----------------|
+| `--vend-ink-1` … `--vend-ink-4` | the drinks, one ink each, shuffled on every visit |
+| `--vend-line` `--vend-label` | outlines and caps; the disc behind the icon |
+| `--vend-belt-a` `--vend-belt-b` `--vend-tray` | the belt's stripes; the tray under each drink |
+| `--vend-lamp` `--vend-lamp-on` | the lamp under each name |
+| `--vend-fizz` `--vend-fizz-glass` | comma-separated colours of the bubbles on the cabinet and behind the drinks. Leave `--vend-fizz` unset for no bubbles |
+
+| selector | element |
+|----------|---------|
+| `.vend-display` | small text display. Empty while "All" is open, so `:empty::before` can greet |
+| `.vend-rim` `.vend-badge` | decorative and empty in core. The badge shakes when the machine is kicked |
+| `.vend-fizz` `.vend-glass` | the two bubble canvases. `clip-path` on `.vend-fizz` keeps bubbles off your own artwork |
+| `.vend-case` | the window |
+| `.vend-belt` | the belt |
+| `.vend-slot` `.vend-drink` `.vend-tag` `.vend-name` `.vend-lamp` | one link. A slot without `href` is an empty place |
+
+`vending.js` moves `.vend-train` and rocks `.vend-drink` and `.vend-badge` with
+the separate `rotate` and `translate` properties, so your own `transform` still
+applies. The height of the window and its rows is fixed.
+
+### Phones
 
 Phone layout switches at `max-width: 640px`. Tile widths are measured by the
 dock script at runtime, so changing `--tile-width` or padding is safe.

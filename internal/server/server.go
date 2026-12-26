@@ -85,6 +85,7 @@ type pageData struct {
 	Styles     []string
 	Background string
 	Params     string
+	Layout     string // one of themes.Layouts
 }
 
 func (s *server) page(w http.ResponseWriter, r *http.Request) {
@@ -96,7 +97,7 @@ func (s *server) page(w http.ResponseWriter, r *http.Request) {
 		}
 		st.Theme = id
 	}
-	data := pageData{Content: st.Content, ThemeID: st.Theme, Params: "{}"}
+	data := pageData{Content: st.Content, ThemeID: st.Theme, Params: "{}", Layout: "ticker"}
 	if t, ok := s.Themes.Get(st.Theme); ok {
 		base := "/themes/" + t.ID + "/"
 		for _, css := range t.Manifest.Styles {
@@ -106,6 +107,7 @@ func (s *server) page(w http.ResponseWriter, r *http.Request) {
 			data.Background = base + path.Clean(t.Manifest.Background)
 		}
 		data.Params = string(t.Manifest.Params)
+		data.Layout = t.Manifest.Layout
 	} else {
 		slog.Warn("active theme not found; rendering without theme", "theme", st.Theme)
 	}
