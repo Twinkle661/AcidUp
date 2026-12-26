@@ -1,12 +1,11 @@
 # Tests every pull request and builds the image without publishing it.
-# main     → ghcr.io/<owner>/acidup:latest and :sha-<commit>
-# tag v1.2.3 → :1.2.3 and :1.2
+# Every push to main publishes ghcr.io/<owner>/acidup:sha-<commit> and moves
+# :latest to it. There are no version numbers.
 name: image
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -51,8 +50,6 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
       # No QEMU: Go cross-compiles, and the final stage only copies files.
       - uses: docker/build-push-action@v7
         with:

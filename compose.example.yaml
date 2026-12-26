@@ -3,8 +3,8 @@
 # and has auth off.
 services:
   acidup:
-    # latest follows main. Pin a version (:1.2.3) or a commit (:sha-abc1234)
-    # to upgrade only when you choose to.
+    # latest follows main. Every commit there also gets its own tag
+    # (:sha-abc1234), to pin or roll back to.
     image: ghcr.io/twinkle661/acidup:latest
     # Or build from a checkout of the repo, instead of the line above:
     # build: .

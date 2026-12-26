@@ -39,8 +39,9 @@ To upgrade: `docker compose pull && docker compose up -d`.
 | tag | what it is |
 |-----|------------|
 | `latest` | the current `main` |
-| `sha-<commit>` | one exact commit |
-| `1.2.3`, `1.2` | releases, from git tags like `v1.2.3` |
+| `sha-<commit>` | one exact commit, to pin or roll back to |
+
+Every push to `main` publishes both. There are no version numbers.
 
 While the package is private, log in first with a token that has `read:packages`:
 `docker login ghcr.io -u <github user>`.
