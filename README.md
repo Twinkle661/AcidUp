@@ -2,7 +2,9 @@
 
 A self-hosted start page: a WebGL background behind a scrolling link dock.
 
-![The start page with the built-in Acid Slime theme: a wireframe head in a neon tunnel, above a dock of links](docs/preview.webp)
+[![The start page with the built-in Acid Slime theme: a wireframe head in a neon tunnel, above a dock of links](docs/preview.webp)](https://twinkle661.github.io/AcidUp/)
+
+**[Live demo](https://twinkle661.github.io/AcidUp/)** · [editor](https://twinkle661.github.io/AcidUp/admin/)
 
 It ships as one Go binary with everything embedded (page, three.js, fonts,
 the default theme), so it works fully offline. Links, page copy and the
@@ -10,9 +12,10 @@ active theme are edited in the browser at `/admin`.
 
 ## Demo
 
-![The dock scrolling, then filtered to one group](docs/demo.webp)
+The [live demo](https://twinkle661.github.io/AcidUp/) is the real page and
+editor without the service behind them: your edits stay in your browser tab.
 
-Try it with throwaway data. Nothing is kept after you stop it:
+To try the real thing with throwaway data, which is gone when you stop it:
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/twinkle661/acidup
@@ -42,9 +45,6 @@ To upgrade: `docker compose pull && docker compose up -d`.
 | `sha-<commit>` | one exact commit, to pin or roll back to |
 
 Every push to `main` publishes both. There are no version numbers.
-
-While the package is private, log in first with a token that has `read:packages`:
-`docker login ghcr.io -u <github user>`.
 
 ### From source
 
@@ -154,9 +154,25 @@ and uploaded icons, are cached as immutable. API responses use `no-store`.
 go test ./...
 go run ./cmd/acidup            # http://localhost:8080
 scripts/vendor-three.sh        # re-vendor three.js (needs npm)
+go run ./scripts/demo -out _site   # the static demo, for a web server's root
 ```
 
 Layout: `cmd/acidup` (entry point), `internal/{config,store,auth,icons,themes,server}`,
 `web/` (core page and admin), `themes/` (built-in themes), `third_party/`
 (browser libraries, served at `/vendor/`), `seed/`.
 `References/` holds earlier prototypes and is not served.
+
+## Licences
+
+AcidUp is [MIT](LICENSE). It includes third-party work under its own terms, and
+each licence is next to the files:
+
+| what | licence |
+|------|---------|
+| [three.js](https://threejs.org) | MIT |
+| [Draco](https://github.com/google/draco) decoder | Apache 2.0 |
+| Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG) | SIL OFL 1.1 |
+| [Head of Michelangelo's David](https://open.smk.dk/en/artwork/image/KAS2232), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed) | CC0 |
+
+The logos in the sample links belong to their owners and only identify those
+services.

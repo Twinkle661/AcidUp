@@ -20,8 +20,9 @@
 }
 
 @font-face {
-  font-family: "digital-7";
-  src: url("./assets/fonts/digital-7.ttf") format("truetype");
+  font-family: "DSEG14";
+  src: url("./assets/fonts/DSEG14Modern-Regular.woff2") format("woff2");
+  size-adjust: 72%; /* its letters are as wide as they are tall */
   font-display: swap;
 }
 
@@ -30,7 +31,7 @@
 :root {
   --font-display: "Zen Dots", ui-monospace, monospace;
   --font-body: 'Sora', 'Inter', sans-serif;
-  --font-digits: 'digital-7', 'Inter', sans-serif;
+  --font-digits: 'DSEG14', 'Sora', sans-serif;
 
   --color-bg: #0a0016;
   --color-text: #fff7ff;

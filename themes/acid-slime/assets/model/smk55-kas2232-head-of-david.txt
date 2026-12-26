@@ -1,1 +1,5 @@
-<iframe width="230" height="285" style="overflow:hidden;" src="https://www.myminifactory.com/object/card/head-of-michelangelo-s-david-52645" frameborder="0" scrolling="no" allowtransparency></iframe>
+Head of Michelangelo's David, plaster cast, KAS2232
+SMK - Statens Museum for Kunst (National Gallery of Denmark), released as CC0.
+https://open.smk.dk/en/artwork/image/KAS2232
+https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645
+Simplified and Draco-compressed for the web.
