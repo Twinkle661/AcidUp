@@ -1,0 +1,50 @@
+/*
+  Acid Chrome — structure: the dock is the left third, the hero is beside it.
+  Phones keep core's layout. The looks are in theme.css.
+*/
+
+.eclipse { display: none; }
+
+@media (min-width: 641px) {
+  .shell {
+    height: 100dvh;
+    grid-template: minmax(0, 1fr) / var(--dock-width) minmax(0, 1fr);
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .dock {
+    grid-area: 1 / 1;
+    z-index: 2;
+    display: block;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .top-info { grid-area: 1 / 2; padding: var(--space-6) var(--space-8) var(--space-8); }
+
+  /* The eclipse has its own tabs, and sets the title along its rim. */
+  .dock .filters { display: none; }
+  .dock .dock-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* dock.js scales and places it; everything inside is in the units of mercury.js. */
+  .eclipse {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    width: 560px;
+    height: 900px;
+    transform-origin: 0 0;
+  }
+
+  .legend { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; }
+
+  .group,
+  .bead-link { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
+  .group { height: 48px; line-height: 48px; }
+  .bead-link { max-width: 204px; height: 40px; line-height: 40px; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; }
+  .bead-link.is-out { pointer-events: auto; }
+}

@@ -1,0 +1,15 @@
+The Night (1894), Harald Sörensen-Ringi, bronze, NMSk 1369
+Nationalmuseum, Stockholm, with Scan the World.
+Source: https://www.myminifactory.com/object/3d-print-the-night-101773 (sk1369-night)
+Licence: "Creative Commons - Public Domain", as given on Scan the World's page for
+the model (published 26 September 2019): no credit required, remixing and
+commercial use allowed.
+
+night-molten.draco.glb    The scan from above the knees up, turned 42 degrees and rebuilt as a
+                          distance field so that the drips and the pool below are one surface
+                          with it, then simplified to 330,000 triangles and Draco-compressed.
+                          Vertex colour (red) marks the hollows of the carving; .5 is flat.
+                          y = 0 is the pool, front is +z.
+night-molten.field.bin    The same distance field, softened: 80 x 84 x 76 little-endian
+                          uint16, x fastest, 0..65535 = -8..+8 units,
+                          over the box (-22,-4,-20) to (22,41,22).
