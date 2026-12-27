@@ -1,5 +1,5 @@
 /*
-  Acid Citrus: citrus slices as a three-plate risograph.
+  Citrus Press: citrus slices as a three-plate risograph.
   ---------------------------------------------------------------------------
   Each fruit is drawn as three ink coverages (yellow, pink, blue), each screened
   at its own angle, then multiplied like real ink. The pointer pushes the plates

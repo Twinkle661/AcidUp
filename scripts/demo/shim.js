@@ -9,8 +9,19 @@
   const KEY = 'acidup.state';
   const realFetch = window.fetch.bind(window);
 
+  /* Themes that got a new id: follow it in links and in what is stored. */
+  const RENAMED = __RENAMED__;
+  const currentId = (id) => RENAMED[id] ?? id;
+
   const stored = () => {
-    try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved) {
+        saved.state.theme = currentId(saved.state.theme);
+        saved.state.cursor = saved.state.cursor?.replace(/^[^/]+(?=\/)/, currentId);
+      }
+      return saved;
+    } catch { return null; }
   };
 
   /*
@@ -19,7 +30,7 @@
     before anything of the wrong theme loads.
   */
   const rendered = document.documentElement.dataset.theme;
-  const wanted = new URLSearchParams(location.search).get('preview') ?? stored()?.state.theme;
+  const wanted = currentId(new URLSearchParams(location.search).get('preview') ?? stored()?.state.theme);
   if (rendered && wanted && wanted !== rendered && '__THEMES__'.split(' ').includes(wanted)) {
     location.replace(`${BASE}/t/${wanted}/${location.search}`);
   }

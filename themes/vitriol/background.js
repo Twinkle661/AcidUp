@@ -1,5 +1,5 @@
 /*
-  Acid Chrome — background: The Night, melting into a pool of chrome, and an eclipse
+  Vitriol — background: The Night, melting into a pool of chrome, and an eclipse
   ---------------------------------------------------------------------------
   One studio cube map lights everything. The figure, its drips and the start of
   the pool are a single mesh; the pool beyond is a disc that reflects a half

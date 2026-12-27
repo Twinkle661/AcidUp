@@ -1,5 +1,5 @@
 /*
-  Acid Chrome — a word as a metal casting
+  Vitriol — a word as a metal casting
   ---------------------------------------------------------------------------
   Draws text to a canvas, takes the distance from every pixel to the letter's
   edge, rounds that into a height and stores its normals. The shader lights them

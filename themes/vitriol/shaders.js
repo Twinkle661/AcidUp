@@ -1,5 +1,5 @@
 /*
-  Acid Chrome — shaders
+  Vitriol — shaders
   ---------------------------------------------------------------------------
   Everything metal is a pure mirror: its look is only the studio it reflects
   (ENV) and how its surface is bent (LIQUID).

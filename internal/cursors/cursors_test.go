@@ -52,7 +52,7 @@ func TestBrokenManifestsAreSkipped(t *testing.T) {
 
 func TestValidSetting(t *testing.T) {
 	for s, want := range map[string]bool{
-		"": true, "system": true, "theme": true, "liquid-chrome": true, "acid-citrus/citrus-slice": true,
+		"": true, "system": true, "theme": true, "liquid-chrome": true, "citrus-press/citrus-slice": true,
 		"../x": false, "a/b/c": false, "a/": false, "/a": false, "A": false,
 	} {
 		if ValidSetting(s) != want {

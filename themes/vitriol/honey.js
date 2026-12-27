@@ -1,5 +1,5 @@
 /*
-  Acid Chrome — the contour lines lie in honey
+  Vitriol — the contour lines lie in honey
   ---------------------------------------------------------------------------
   A coarse sheet of thick liquid covers the halo. The pointer sets the part it
   passes over flowing; the flow drags its neighbours along and dies within a

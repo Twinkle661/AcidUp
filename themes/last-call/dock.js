@@ -1,5 +1,5 @@
 /*
-  Acid Vending — dock: a vending machine's screen
+  Last Call — dock: a vending machine's screen
   ---------------------------------------------------------------------------
   Lit shelves of links, the categories beside them, and the picked link large at
   the bottom. Everything is ordinary DOM; background.js paints it onto the glass

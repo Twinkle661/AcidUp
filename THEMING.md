@@ -74,7 +74,7 @@ export function mount(canvas, { params, baseUrl }) {
 - Keep each frame short. The dock is animated on the same page, so a shader that
   holds the GPU for long makes it stutter, even at a low frame rate. A slow one
   can be painted off screen in strips over several frames, as
-  `themes/acid-citrus/background.js` does.
+  `themes/citrus-press/background.js` does.
 
 The import map resolves `three` and `three/addons/…` to the vendored
 three.js 0.166.1. Only the addons listed in `scripts/vendor-three.sh` are
@@ -113,7 +113,7 @@ export function mount(dock, { groups, links, params, baseUrl }) {
 | `el` `SVG_NS` `domainFromUrl` `groupLabel` | Small helpers. |
 
 `themes/acid-slime/dock.js` (scrolling rows) is the short example,
-`themes/acid-citrus/dock.js` (a vending machine) the long one.
+`themes/citrus-press/dock.js` (a vending machine) the long one.
 
 ## Pointers
 
@@ -129,7 +129,7 @@ belong to the theme's looks: people choose a pointer and a theme separately in
 Your own go under `<data_dir>` in the same two places.
 
 To recommend one, put its id in `theme.json`, for example
-`"cursor": "acid-citrus/citrus-slice"`. It shows when the pointer setting is
+`"cursor": "citrus-press/citrus-slice"`. It shows when the pointer setting is
 *From the theme*; the default setting is the system pointer.
 
 ```json

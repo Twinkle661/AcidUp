@@ -1,8 +1,8 @@
 {
-  "name": "Acid Chrome",
+  "name": "Last Call",
   "background": "background.js",
   "dock": "dock.js",
   "styles": ["dock.css", "theme.css"],
-  "colors": ["#8f7bff", "#c6ff00"],
+  "colors": ["#ff4338", "#ffe0b4"],
   "params": {}
 }

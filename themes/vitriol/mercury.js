@@ -1,5 +1,5 @@
 /*
-  Acid Chrome — what the dock tells the background
+  Vitriol — what the dock tells the background
   ---------------------------------------------------------------------------
   The eclipse is one picture made by two files: dock.js lays out the words and
   decides where everything is, background.js draws the metal, in the same scene

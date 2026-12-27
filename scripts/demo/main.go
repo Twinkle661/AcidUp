@@ -137,7 +137,11 @@ func build(out, base string, wait time.Duration) error {
 	if err != nil {
 		return err
 	}
-	if err := write(filepath.Join(out, "demo.js"), []byte(strings.NewReplacer("__BASE__", base, "__THEMES__", strings.Join(ids, " "), "__POINTERS__", string(pointerJSON)).Replace(shim))); err != nil {
+	renamedJSON, err := json.Marshal(themes.Renamed)
+	if err != nil {
+		return err
+	}
+	if err := write(filepath.Join(out, "demo.js"), []byte(strings.NewReplacer("__RENAMED__", string(renamedJSON), "__BASE__", base, "__THEMES__", strings.Join(ids, " "), "__POINTERS__", string(pointerJSON)).Replace(shim))); err != nil {
 		return err
 	}
 

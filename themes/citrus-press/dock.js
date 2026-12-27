@@ -1,5 +1,5 @@
 /*
-  Acid Citrus — dock: a vending machine
+  Citrus Press — dock: a vending machine
   ---------------------------------------------------------------------------
   Every link is a drink on a conveyor belt behind glass.
 

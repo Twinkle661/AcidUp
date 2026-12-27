@@ -87,6 +87,23 @@ func (r *Registry) Exists(id string) bool {
 	return ok
 }
 
+// Renamed maps the old id of a built-in theme to its present one, so that saved
+// settings and links from before the change keep working.
+var Renamed = map[string]string{
+	"acid-citrus":  "citrus-press",
+	"acid-vending": "last-call",
+	"acid-chrome":  "vitriol",
+}
+
+// CurrentID follows Renamed. A theme that really has the old id, such as the
+// user's own copy in the data directory, keeps it.
+func (r *Registry) CurrentID(id string) string {
+	if now, ok := Renamed[id]; ok && !r.Exists(id) {
+		return now
+	}
+	return id
+}
+
 func (r *Registry) scan(root fs.FS, builtin bool, into map[string]Theme) {
 	entries, err := fs.ReadDir(root, ".")
 	if err != nil {

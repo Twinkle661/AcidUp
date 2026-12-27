@@ -1,5 +1,5 @@
 /*
-  Acid Chrome — dock: an eclipse
+  Vitriol — dock: an eclipse
   ---------------------------------------------------------------------------
   The groups are listed on the dark disc. The ring reaches in to hold the chosen
   one, and its links hang from that point as beads on a chain. Pointing at a
@@ -19,7 +19,7 @@ const FIRST = 41;             /* from the hook to the nearest link */
 const ROW = 56;               /* between groups; less when there are many */
 const NAME = { rest: 42, metal: 49, widest: 172, smallest: 0.62 };
 const REST = 0.34;            /* seconds of stillness that turn passing over a group into choosing it */
-const REMEMBER = 'acid-chrome-group';
+const REMEMBER = 'vitriol-group';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

@@ -1,5 +1,5 @@
 /*
-  Acid Vending — background: David behind a rainy pane, the page printed on it
+  Last Call — background: David behind a rainy pane, the page printed on it
   ---------------------------------------------------------------------------
   Each frame: the alley and the chrome figure go into a texture; the rain goes
   into two more; the last pass looks through the glass. The interface on the

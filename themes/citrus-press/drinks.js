@@ -1,5 +1,5 @@
 /*
-  Acid Citrus — the drinks: five bottles and cans in four inks, one per link.
+  Citrus Press — the drinks: five bottles and cans in four inks, one per link.
 */
 
 import { SVG_NS, el } from '/core/dock-kit.js';

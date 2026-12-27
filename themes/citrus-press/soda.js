@@ -1,5 +1,5 @@
 /*
-  Acid Citrus — the soda
+  Citrus Press — the soda
   ---------------------------------------------------------------------------
   The whole cabinet is full of soda and the awning is the lid. Lazy strings of
   bubbles at rest, a rush when the machine is hit. One set of bubbles, painted
