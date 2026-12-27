@@ -2,7 +2,7 @@
 
 A self-hosted start page: your links in a dock, on top of a WebGL background.
 
-[![Red Vending: a chrome statue among red light tubes, seen through a rainy pane with a vending machine's screen on it](docs/red-vending.webp)](https://twinkle661.github.io/AcidUp/?preview=red-vending)
+[![Acid Vending: a chrome statue among red light tubes, seen through a rainy pane with a vending machine's screen on it](docs/acid-vending.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-vending)
 
 | [![Acid Citrus: printed citrus slices on yellow, above a vending machine with a bottle for each link](docs/acid-citrus.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-citrus) | [![pH 7.4: a swim ring in an empty pool hall, a giant stone face at the windows, links floating on the water](docs/ph74.webp)](https://twinkle661.github.io/AcidUp/?preview=ph74) |
 |:--:|:--:|
@@ -20,7 +20,7 @@ Four themes are built in; click a picture to try one:
   default: a neon tunnel above scrolling rows of links.
 - **Acid Citrus**: printed fruit above a soda machine.
 - **pH 7.4**: an empty swimming pool with the links floating on it.
-- **Red Vending**: a chrome David behind a pane of glass in light rain, with a
+- **Acid Vending**: a chrome David behind a pane of glass in light rain, with a
   vending machine's screen on it. This one and pH 7.4 are the heaviest to draw.
 
 To make your own, see [THEMING.md](THEMING.md).

@@ -1,5 +1,5 @@
 /*
-  Red Vending — shaders
+  Acid Vending — shaders
   ---------------------------------------------------------------------------
   ROOM_LIGHT   what the chrome reflects, drawn once into a panorama
   BACKDROP     the alley behind him: light tubes, a wall, a wet floor

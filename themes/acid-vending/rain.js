@@ -1,5 +1,5 @@
 /*
-  Red Vending — drizzle on the near side of the glass
+  Acid Vending — drizzle on the near side of the glass
   ---------------------------------------------------------------------------
   Where the drops are; background.js draws them. Lengths are CSS pixels, times
   are seconds. Large drops are objects that merge, stick, run and dry. The fine

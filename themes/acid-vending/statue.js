@@ -1,5 +1,5 @@
 /*
-  Red Vending — the statue file
+  Acid Vending — the statue file
   ---------------------------------------------------------------------------
   assets/model/smk17-kas2036-david.txt says where it comes from. Gzipped:
 

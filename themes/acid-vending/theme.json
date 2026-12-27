@@ -1,5 +1,5 @@
 {
-  "name": "Red Vending",
+  "name": "Acid Vending",
   "background": "background.js",
   "dock": "dock.js",
   "styles": ["dock.css", "theme.css"],

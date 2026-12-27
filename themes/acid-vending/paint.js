@@ -1,5 +1,5 @@
 /*
-  Red Vending — the page's own DOM, painted onto a canvas
+  Acid Vending — the page's own DOM, painted onto a canvas
   ---------------------------------------------------------------------------
   The interface has to be a texture, so that raindrops can bend it and the
   picture tube can distort it. This reads the live layout and draws it, which
