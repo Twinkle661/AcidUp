@@ -10,7 +10,7 @@
 
 </div>
 
-[![Acid Chrome: a cloaked figure in liquid chrome, melting into a pool, beside a chrome eclipse with the links hanging inside it](docs/acid-chrome.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-chrome)
+[![The themes in turn: a liquid chrome figure turning, bottles arriving on a conveyor belt, a chrome statue in the rain, a flooded pool hall](docs/reel.webp)](https://twinkle661.github.io/AcidUp/)
 
 You open a new window many times a day. AcidUp makes that a place worth arriving
 at: a full-screen WebGL scene, with your links built into the scenery.
@@ -24,9 +24,10 @@ They all run live in the browser. Click any picture to step inside.
 
 ### Acid Chrome
 
-The one above. A figure melts into a pool of liquid metal and turns to follow
-your pointer, slowly, as if through honey. Your links hang like an earring inside
-an eclipse.
+A figure melts into a pool of liquid metal and turns to follow your pointer,
+slowly, as if through honey. Your links hang like an earring inside an eclipse.
+
+[![Acid Chrome: a cloaked figure in liquid chrome, melting into a pool, beside a chrome eclipse with the links hanging inside it](docs/acid-chrome.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-chrome)
 
 ### Acid Vending
 
