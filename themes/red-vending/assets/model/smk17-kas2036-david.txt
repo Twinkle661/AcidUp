@@ -1,0 +1,12 @@
+David with the Head of Goliath, after Donatello's bronze: plaster cast, KAS2036
+SMK - Statens Museum for Kunst (National Gallery of Denmark), with Scan the World.
+Original file: smk17-kas2036-david-with-head-of-goliath-reprocess.stl
+Licence: released for SMK Open. https://stlfinder.com/model/donatello-s-david-with-the-head-of-goliath-SpBf7YCT/2623118
+repeats Scan the World's description, which says every model from that project is
+under an open source licence, without naming one.
+
+What was changed: resampled at 0.2 mm, lightly smoothed, the groin smoothed over,
+a pool of metal added around the base, reduced to 300,000 triangles. Three values
+per vertex were worked out from the shape: finish (plain or finely carved), shade
+and hollowness. A 1 mm distance field of the figure is included, for reflections.
+The file format is described in ../../statue.js.
