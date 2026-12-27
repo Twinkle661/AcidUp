@@ -37,8 +37,7 @@ const GRAVITY = 62;
 const FOG = new THREE.Color(0.0042, 0.0022, 0.0115);   /* linear; the void behind everything */
 const EYE = new THREE.Vector3(1, 11, 94);
 const TARGET = new THREE.Vector3(-1.5, 19.6, 0);
-/* How far the pointer walks the camera round the figure, from edge to edge of the page: degrees, and units up. */
-const SWAY = { turn: 20, rise: 7 };
+const PIVOT = new THREE.Vector3(0.1, 16.3, 2.8);   /* on the skin, just above the navel: looking up and down leaves it in place */
 const FOV = 27;
 
 /* The look, in numbers. "params" in theme.json overrides any of them. */
@@ -52,7 +51,11 @@ const LOOK = {
   soft: 0,        /* 0 is a hard mirror, 1 is satin */
   film: 2,        /* oil colours at the edges */
   halo: 1.5,      /* the lines behind */
-  speed: 0.39     /* of the flowing metal; drops fall in real time */
+  speed: 0.39,    /* of the flowing metal; drops fall in real time */
+  heading: 17,    /* degrees the figure is turned towards the right of the page */
+  height: 7,      /* units the camera is raised */
+  turn: 30,       /* degrees it turns after the pointer, from edge to edge of the page */
+  rise: 5         /* degrees it tilts after the pointer, from top to bottom */
 };
 
 export async function mount(canvas, { params, baseUrl }) {
@@ -215,12 +218,18 @@ export async function mount(canvas, { params, baseUrl }) {
   }
 
   const sway = { x: 0, y: 0, toX: 0, toY: 0 };
+  const tilt = new THREE.Quaternion(), across = new THREE.Vector3();
 
   function aim() {
-    const turn = THREE.MathUtils.degToRad(sway.x * SWAY.turn);
+    /* The figure stands still in its light. Walking the camera to the left turns it to the right. */
+    const turn = -THREE.MathUtils.degToRad(look.heading + sway.x * look.turn);
     camera.position.copy(EYE).sub(TARGET).multiplyScalar(size.zoom).applyAxisAngle(THREE.Object3D.DEFAULT_UP, turn).add(TARGET);
-    camera.position.y = EYE.y + sway.y * SWAY.rise;
+    camera.position.y = EYE.y + look.height;
     camera.lookAt(TARGET);
+    tilt.setFromAxisAngle(across.set(1, 0, 0).applyAxisAngle(THREE.Object3D.DEFAULT_UP, turn), THREE.MathUtils.degToRad(sway.y * look.rise));
+    camera.position.sub(PIVOT).applyQuaternion(tilt).add(PIVOT);
+    camera.position.y = Math.max(2, camera.position.y);   /* above the pool */
+    camera.quaternion.premultiply(tilt);
     camera.updateMatrixWorld();
     shared.uPin.value.multiplyMatrices(camera.matrixWorld, rest.matrixWorldInverse);
     floor.rotation.y = turn;
@@ -228,7 +237,7 @@ export async function mount(canvas, { params, baseUrl }) {
 
     mirrorCamera.aspect = camera.aspect;
     mirrorCamera.position.set(camera.position.x, -camera.position.y, camera.position.z);
-    mirrorCamera.lookAt(TARGET.x, -TARGET.y, TARGET.z);
+    mirrorCamera.quaternion.set(-camera.quaternion.x, camera.quaternion.y, -camera.quaternion.z, camera.quaternion.w);   /* the same view, below the surface */
     mirrorCamera.setViewOffset(size.width, size.height, (0.5 - size.centreX) * size.width, -(0.5 - size.centreY) * size.height, size.width, size.height);
   }
 
