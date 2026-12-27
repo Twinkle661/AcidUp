@@ -67,13 +67,6 @@ func build(out, base string, wait time.Duration) error {
 	if err != nil {
 		return err
 	}
-	seedIcons, err := fs.Sub(acidup.Seed(), "icons")
-	if err != nil {
-		return err
-	}
-	if err := copyTree(seedIcons, iconRoot, nil); err != nil {
-		return err
-	}
 	st, err := store.Open(filepath.Join(tmp, "state.json"), func() (store.State, error) {
 		var s store.State
 		raw, err := fs.ReadFile(acidup.Seed(), "state.json")

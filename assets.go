@@ -35,5 +35,5 @@ func Themes() fs.FS { return sub("themes") }
 // Cursors holds the built-in pointers that belong to no theme, one directory each.
 func Cursors() fs.FS { return sub("cursors") }
 
-// Seed holds the first-run state and the icons it references.
+// Seed holds the first-run state.
 func Seed() fs.FS { return sub("seed") }

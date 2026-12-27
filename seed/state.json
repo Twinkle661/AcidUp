@@ -7,104 +7,109 @@
     "brandEn": "mix drinks · change lives",
     "eyebrow": "Drift into the Acyd",
     "title": "Welcome, Master",
-    "meta": "SIGNAL ▚ 58.008 // LIQUID CHROME",
+    "meta": "SIGNAL ▚ 32.008 // LIQUID CHROME",
     "dockTitle": "アシッドリンク"
   },
   "groups": [
     {
-      "name": "Cloud",
-      "links": [
-        {
-          "name": "Hetzner",
-          "url": "https://console.hetzner.com/"
-        },
-        {
-          "name": "Cloudflare",
-          "url": "https://dash.cloudflare.com/"
-        }
-      ]
-    },
-    {
-      "name": "AI",
-      "links": [
-        {
-          "name": "Claude",
-          "url": "https://claude.ai/"
-        },
-        {
-          "name": "OpenRouter",
-          "url": "https://openrouter.ai/"
-        }
-      ]
-    },
-    {
-      "name": "Reading",
+      "name": "Read",
       "links": [
         {
           "name": "Wikipedia",
           "url": "https://www.wikipedia.org/"
         },
         {
-          "name": "arXiv",
-          "url": "https://arxiv.org/"
+          "name": "Archive.org",
+          "url": "https://archive.org/"
         },
         {
-          "name": "Hacker News",
-          "url": "https://news.ycombinator.com/"
+          "name": "Goodreads",
+          "url": "https://www.goodreads.com/"
         }
       ]
     },
     {
-      "name": "Media",
+      "name": "Watch",
       "links": [
         {
           "name": "YouTube",
           "url": "https://www.youtube.com/"
         },
         {
-          "name": "Apple Music",
-          "url": "https://music.apple.com/"
+          "name": "MUBI",
+          "url": "https://mubi.com/"
+        },
+        {
+          "name": "Letterboxd",
+          "url": "https://letterboxd.com/"
         }
       ]
     },
     {
-      "name": "Coding",
+      "name": "Listen",
+      "links": [
+        {
+          "name": "Apple Music",
+          "url": "https://music.apple.com/"
+        },
+        {
+          "name": "Bandcamp",
+          "url": "https://bandcamp.com/"
+        },
+        {
+          "name": "SoundCloud",
+          "url": "https://soundcloud.com/"
+        }
+      ]
+    },
+    {
+      "name": "Look",
+      "links": [
+        {
+          "name": "Behance",
+          "url": "https://www.behance.net/"
+        },
+        {
+          "name": "Unsplash",
+          "url": "https://unsplash.com/"
+        },
+        {
+          "name": "Pinterest",
+          "url": "https://www.pinterest.com/"
+        }
+      ]
+    },
+    {
+      "name": "Play",
+      "links": [
+        {
+          "name": "itch.io",
+          "url": "https://itch.io/"
+        },
+        {
+          "name": "Lichess",
+          "url": "https://lichess.org/"
+        },
+        {
+          "name": "Steam",
+          "url": "https://store.steampowered.com/"
+        }
+      ]
+    },
+    {
+      "name": "Make",
       "links": [
         {
           "name": "GitHub",
           "url": "https://github.com/"
         },
         {
-          "name": "Docker Hub",
-          "url": "https://hub.docker.com/"
+          "name": "Claude",
+          "url": "https://claude.ai/"
         },
         {
-          "name": "NixOS Search",
-          "url": "https://search.nixos.org/packages"
-        },
-        {
-          "name": "LinuxServer.io",
-          "url": "https://www.linuxserver.io/"
-        }
-      ]
-    },
-    {
-      "name": "Self-host",
-      "links": [
-        {
-          "name": "Paperless",
-          "url": "https://paperless.example.com",
-          "icon": "/icons/80db9d26ae11539d78993eeae84e7a08.jpg"
-        },
-        {
-          "name": "code-server",
-          "url": "https://code.example.com",
-          "icon": "/icons/b38ee01b052c52b64fb651b71bdcba9a.jpg"
-        },
-        {
-          "name": "Nextcloud",
-          "url": "https://nextcloud.example.com",
-          "icon": "/icons/eb652d2a280186bdb2811090929df1af.webp"
+          "name": "Figma",
+          "url": "https://www.figma.com/"
         }
       ]
     }
