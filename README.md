@@ -2,13 +2,11 @@
 
 A self-hosted start page: your links in a dock, on top of a WebGL background.
 
-[![Acid Slime: a wireframe head in a neon tunnel, above two rows of links](docs/acid-slime.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-slime)
+[![Red Vending: a chrome statue among red light tubes, seen through a rainy pane with a vending machine's screen on it](docs/red-vending.webp)](https://twinkle661.github.io/AcidUp/?preview=red-vending)
 
 | [![Acid Citrus: printed citrus slices on yellow, above a vending machine with a bottle for each link](docs/acid-citrus.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-citrus) | [![pH 7.4: a swim ring in an empty pool hall, a giant stone face at the windows, links floating on the water](docs/ph74.webp)](https://twinkle661.github.io/AcidUp/?preview=ph74) |
 |:--:|:--:|
 | Acid Citrus | pH 7.4 |
-
-[![Red Vending: a chrome statue among red light tubes, seen through a rainy pane with a vending machine's screen on it](docs/red-vending.webp)](https://twinkle661.github.io/AcidUp/?preview=red-vending)
 
 **[Live demo](https://twinkle661.github.io/AcidUp/)** · [editor](https://twinkle661.github.io/AcidUp/admin/)
 
@@ -18,7 +16,8 @@ active theme are edited in the browser at `/admin`.
 
 Four themes are built in; click a picture to try one:
 
-- **Acid Slime**, the default: a neon tunnel above scrolling rows of links.
+- **[Acid Slime](https://twinkle661.github.io/AcidUp/?preview=acid-slime)**, the
+  default: a neon tunnel above scrolling rows of links.
 - **Acid Citrus**: printed fruit above a soda machine.
 - **pH 7.4**: an empty swimming pool with the links floating on it.
 - **Red Vending**: a chrome David behind a pane of glass in light rain, with a
@@ -184,7 +183,7 @@ each licence is next to the files:
 | [Draco](https://github.com/google/draco) decoder | Apache 2.0 |
 | Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG), Dela Gothic One, Zen Kaku Gothic New, Zen Maru Gothic, DM Mono, Tektur, DotGothic16 | SIL OFL 1.1 |
 | [Head of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed; pH 7.4 uses pictures rendered from it) | [CC0](https://artsandculture.google.com/story/statens-museum-for-kunst-scan-the-world/rwUhtTot74dGvg) |
-| David with the Head of Goliath, after Donatello, scanned from the cast at SMK, the National Gallery of Denmark (simplified and adapted) | SMK Open; see [the note](themes/red-vending/assets/model/smk17-kas2036-david.txt) |
+| David with the Head of Goliath, after Donatello, scanned from the cast at SMK, the National Gallery of Denmark (simplified and adapted) | [Public Domain Mark](https://creativecommons.org/publicdomain/mark/1.0/) |
 
 The logos in the sample links belong to their owners and only identify those
 services.
