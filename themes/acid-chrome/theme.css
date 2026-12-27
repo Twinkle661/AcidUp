@@ -1,0 +1,166 @@
+/*
+  Acid Chrome — skin
+  ---------------------------------------------------------------------------
+  Loaded after /core/core.css and dock.css. The metal is the design and is drawn
+  in WebGL; type stays flat: blackletter for the greeting, a cut-cornered sans
+  for everything that is read. Acid green marks where you are, nothing else.
+*/
+
+@font-face {
+  font-family: "Grenze Gotisch";
+  font-weight: 800;
+  src: url("./assets/fonts/GrenzeGotisch-latin-800.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  font-weight: 500;
+  src: url("./assets/fonts/ChakraPetch-latin-500.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  font-weight: 600;
+  src: url("./assets/fonts/ChakraPetch-latin-600.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face { /* kana; kanji fall back to a system font */
+  font-family: "Reggae One Kana";
+  font-weight: 400 900;
+  src: url("./assets/fonts/ReggaeOne-kana.woff2") format("woff2");
+  unicode-range: U+3000-303F, U+3041-30FF, U+FF01, U+FF1D, U+FF1F;
+  font-display: swap;
+}
+
+/* ---- Level 1: tokens --------------------------------------------------- */
+
+:root {
+  --font-display: "Reggae One Kana", "Grenze Gotisch", ui-serif, serif;
+  --font-body: "Chakra Petch", "Reggae One Kana", system-ui, sans-serif;
+  --font-digits: var(--font-body);
+
+  --ink: #07050f;       /* type on metal */
+  --acid: #c6ff00;
+
+  --color-bg: #120b20;
+  --color-text: #f1effa;
+  --color-text-muted: #b9b3d0;
+  --color-text-faint: #8d86ab;
+  --color-primary: var(--acid);
+  --color-primary-hover: var(--acid);
+  --color-secondary: #ff2f86;
+  --color-purple: #8f7bff;
+
+  --glass-fill: transparent;
+  --glass-fill-strong: transparent;
+  --glass-shadow: none;
+  --dock-bg: transparent;     /* the dark disc is drawn by background.js */
+
+  --dock-width: max(272px, 33.333vw);
+}
+
+.vignette {
+  background:
+    radial-gradient(70% 42% at 100% 100%, rgb(7 4 15 / .72), transparent),
+    linear-gradient(0deg, rgb(7 4 15 / .4), transparent 26%);
+}
+
+/* ---- Level 2: hero ------------------------------------------------------ */
+
+.top-row { justify-content: flex-end; }
+
+.brand { text-align: right; justify-items: end; gap: var(--space-1); }
+.brand-jp { font-size: 1.5rem; letter-spacing: .02em; }
+.brand-en { font-family: var(--font-body); font-size: .8125rem; font-weight: 500; color: var(--color-text-muted); }
+.brand:hover, .brand:focus-visible { color: var(--acid); }
+
+.hero-copy { margin-bottom: 0; gap: var(--space-1); justify-items: end; text-align: right; }
+
+.eyebrow { font-size: .9375rem; font-weight: 500; color: var(--color-text); }
+
+h1 {
+  font-size: clamp(2.75rem, 5.2vw, 5.75rem);
+  font-weight: 800;
+  line-height: .86;
+  letter-spacing: -.012em;
+  text-wrap: balance;
+}
+
+.top-meta { margin-top: var(--space-2); font-size: .8125rem; font-weight: 500; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+/* light type over moving metal needs its own dark */
+.eyebrow, h1, .top-meta, .brand { text-shadow: 0 0 22px rgb(7 4 15 / .85), 0 1px 3px rgb(7 4 15 / .7); }
+
+/* ---- Level 2: dock ------------------------------------------------------- */
+
+.legend text {
+  fill: #a79dcb;
+  font: 400 21px "Reggae One Kana", "Grenze Gotisch", ui-serif, serif;
+  letter-spacing: .34em;
+}
+
+.group,
+.bead-link {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-shadow: 0 0 12px rgb(5 2 12 / .9), 0 0 3px rgb(5 2 12 / .9);
+}
+
+.group { padding: 0; color: #9d94c0; opacity: calc(1 - var(--cast, 0)); }
+.bead-link { font-size: 31px; }
+.bead-link.is-hot { color: var(--acid); }
+
+.group:focus-visible,
+.bead-link:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+
+/* No WebGL: a plain ring, and flat acid for the chosen group. */
+.no-background .eclipse::before {
+  content: "";
+  position: absolute;
+  left: -188px;
+  top: 94px;
+  width: 676px;
+  height: 676px;
+  border-radius: 50%;
+  background: #08040e;
+  box-shadow: inset -12px -12px 0 -4px #cfc8e8, 0 0 60px rgb(143 123 255 / .35);
+}
+.no-background .group { opacity: 1; }
+.no-background .group.is-chosen { color: var(--acid); }
+
+.filter-btn {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  font-size: .875rem;
+  font-weight: 500;
+  transition: color var(--transition-interactive), scale var(--transition-interactive);
+}
+.filter-btn.is-active { color: var(--acid); }
+
+.link-tile { transition: color 120ms ease-out, scale var(--transition-interactive); }
+.tile-name { font-size: .9688rem; font-weight: 600; line-height: 1.3; }
+.tile-icon-frame { width: 22px; height: 22px; border-radius: 5px; }
+
+/* ---- phone ---------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .shell { grid-template-rows: 38dvh minmax(0, 1fr); }
+  .vignette { background: linear-gradient(0deg, transparent 58%, rgb(7 4 15 / .85) 63%, transparent 80%); }
+  .top-info { padding: var(--space-2); }
+  .top-meta { display: none; }
+  .brand-jp { font-size: 1.25rem; }
+  h1 { font-size: 2.75rem; }
+  .eyebrow { font-size: .8125rem; }
+  .dock { padding: var(--space-4) var(--space-3) 0; background: rgb(9 5 18 / .93); }
+  .dock-title { font-size: 1.375rem; }
+  .filters { gap: var(--space-5); scrollbar-width: none; }
+  .filter-btn { min-height: 40px; }
+  .launcher .link-tile { min-height: 52px; background: rgb(143 123 255 / .1); }
+  .launcher .link-tile:active { background: #cfcbe2; color: var(--ink); }
+  .launcher .tile-arrow { display: none; }
+  .launcher .link-tile { grid-template-columns: 26px minmax(0, 1fr); }
+}

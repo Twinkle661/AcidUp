@@ -8,20 +8,26 @@ A self-hosted start page: your links in a dock, on top of a WebGL background.
 |:--:|:--:|
 | Acid Citrus | pH 7.4 |
 
+[![Acid Chrome: a cloaked figure in liquid chrome, melting into a pool, beside a chrome eclipse with the links hanging inside it](docs/acid-chrome.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-chrome)
+
 **[Live demo](https://twinkle661.github.io/AcidUp/)** · [editor](https://twinkle661.github.io/AcidUp/admin/)
 
 It ships as one Go binary with everything embedded (page, three.js, fonts,
 the built-in themes), so it works fully offline. Links, page copy and the
 active theme are edited in the browser at `/admin`.
 
-Four themes are built in; click a picture to try one:
+Five themes are built in; click a picture to try one:
 
 - **Acid Citrus**, the default: printed fruit above a soda machine.
 - **[Acid Slime](https://twinkle661.github.io/AcidUp/?preview=acid-slime)**: a
   neon tunnel above scrolling rows of links.
 - **pH 7.4**: an empty swimming pool with the links floating on it.
 - **Acid Vending**: a chrome David behind a pane of glass in light rain, with a
-  vending machine's screen on it. This one and pH 7.4 are the heaviest to draw.
+  vending machine's screen on it.
+- **Acid Chrome**: a cloaked figure melting into liquid chrome, beside an eclipse
+  with the links hanging inside it like an earring.
+
+Acid Chrome, Acid Vending and pH 7.4 are the heaviest to draw.
 
 To make your own, see [THEMING.md](THEMING.md).
 
@@ -181,9 +187,10 @@ each licence is next to the files:
 |------|---------|
 | [three.js](https://threejs.org) | MIT |
 | [Draco](https://github.com/google/draco) decoder | Apache 2.0 |
-| Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG), Dela Gothic One, Zen Kaku Gothic New, Zen Maru Gothic, DM Mono, Tektur, DotGothic16 | SIL OFL 1.1 |
+| Fonts: Familjen Grotesk, Sora, Zen Dots, [DSEG](https://github.com/keshikan/DSEG), Dela Gothic One, Zen Kaku Gothic New, Zen Maru Gothic, DM Mono, Tektur, DotGothic16, Grenze Gotisch, Chakra Petch, Reggae One | SIL OFL 1.1 |
 | [Head of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645), scanned from the cast at SMK, the National Gallery of Denmark (simplified and compressed; pH 7.4 uses pictures rendered from it) | [CC0](https://artsandculture.google.com/story/statens-museum-for-kunst-scan-the-world/rwUhtTot74dGvg) |
 | David with the Head of Goliath, after Donatello, scanned from the cast at SMK, the National Gallery of Denmark (simplified and adapted) | [Public Domain Mark](https://creativecommons.org/publicdomain/mark/1.0/) |
+| [The Night](https://www.myminifactory.com/object/3d-print-the-night-101773) by Harald Sörensen-Ringi, scanned at the Nationalmuseum, Stockholm (cropped, reshaped and compressed) | Creative Commons, public domain |
 
 The logos in the sample links belong to their owners and only identify those
 services.
