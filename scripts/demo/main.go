@@ -30,6 +30,7 @@ import (
 	"github.com/Twinkle661/acidup"
 	"github.com/Twinkle661/acidup/internal/auth"
 	"github.com/Twinkle661/acidup/internal/config"
+	"github.com/Twinkle661/acidup/internal/cursors"
 	"github.com/Twinkle661/acidup/internal/icons"
 	"github.com/Twinkle661/acidup/internal/server"
 	"github.com/Twinkle661/acidup/internal/store"
@@ -91,10 +92,11 @@ func build(out, base string, wait time.Duration) error {
 	}
 
 	registry := themes.NewRegistry(acidup.Themes(), "")
+	pointers := cursors.NewRegistry(acidup.Cursors(), "", registry)
 	h, err := server.New(server.Deps{
 		Web: acidup.Web(), Vendor: acidup.Vendor(), Store: st,
-		Themes: registry,
-		Icons:  dir, Favicons: fav, Auth: auth.New(config.Auth{}),
+		Themes: registry, Cursors: pointers,
+		Icons: dir, Favicons: fav, Auth: auth.New(config.Auth{}),
 	})
 	if err != nil {
 		return err
@@ -102,17 +104,27 @@ func build(out, base string, wait time.Duration) error {
 
 	fix := func(name string, data []byte) []byte { return rebase(name, data, base) }
 	pages := map[string]string{
-		"/":           "index.html",
-		"/admin":      "admin/index.html",
-		"/api/state":  "api/state.json",
-		"/api/themes": "api/themes.json",
+		"/":            "index.html",
+		"/admin":       "admin/index.html",
+		"/api/state":   "api/state.json",
+		"/api/themes":  "api/themes.json",
+		"/api/cursors": "api/cursors.json",
 	}
 	// The service renders the page per theme; here each theme gets its own copy,
 	// and shim.js goes to the right one.
 	ids := []string{}
+	// Directory of every pointer by id, and by "theme:<id>" of the one a theme
+	// recommends, so that shim.js can set it before the page asks.
+	bases := map[string]string{}
+	for _, c := range pointers.List() {
+		bases[c.ID] = base + c.Base
+	}
 	for _, t := range registry.List() {
 		ids = append(ids, t.ID)
 		pages["/?preview="+t.ID] = "t/" + t.ID + "/index.html"
+		if c, ok := pointers.Resolve(cursors.FromTheme, t); ok {
+			bases["theme:"+t.ID] = base + c.Base
+		}
 	}
 	for url, file := range pages {
 		rec := httptest.NewRecorder()
@@ -128,7 +140,11 @@ func build(out, base string, wait time.Duration) error {
 			return err
 		}
 	}
-	if err := write(filepath.Join(out, "demo.js"), []byte(strings.NewReplacer("__BASE__", base, "__THEMES__", strings.Join(ids, " ")).Replace(shim))); err != nil {
+	pointerJSON, err := json.Marshal(bases)
+	if err != nil {
+		return err
+	}
+	if err := write(filepath.Join(out, "demo.js"), []byte(strings.NewReplacer("__BASE__", base, "__THEMES__", strings.Join(ids, " "), "__POINTERS__", string(pointerJSON)).Replace(shim))); err != nil {
 		return err
 	}
 
@@ -143,6 +159,7 @@ func build(out, base string, wait time.Duration) error {
 	}{
 		{core, "core", fix},
 		{acidup.Themes(), "themes", fix},
+		{acidup.Cursors(), "cursors", nil},
 		{acidup.Vendor(), "vendor", nil}, // third-party, copied untouched
 		{os.DirFS(iconRoot), "icons", nil},
 	} {
@@ -184,7 +201,7 @@ func fetchFavicons(dir *icons.Dir, st *store.Store, wait time.Duration) *icons.F
 
 // A root path right after a quote or "(": the only form our own files use.
 var (
-	rootPath = regexp.MustCompile("([\"'`(])/(core|vendor|themes|icons|api|admin)\\b")
+	rootPath = regexp.MustCompile("([\"'`(])/(core|vendor|themes|cursors|icons|api|admin)\\b")
 	homePath = regexp.MustCompile("(href=\"|`)/(\"|\\?preview=)")
 )
 

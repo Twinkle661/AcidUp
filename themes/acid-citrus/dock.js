@@ -350,12 +350,14 @@ caseEl.addEventListener('pointerdown', (event) => {
     x = e.clientX;
     when = e.timeStamp;
     dragged += Math.abs(places);
+    caseEl.classList.toggle('is-dragging', dragged > 0.06);
     belt.p += places;
     belt.v = belt.v * 0.6 + (places / seconds) * 0.4;
     dirty = true;
   };
   const drop = () => {
     belt.held = false;
+    caseEl.classList.remove('is-dragging');
     belt.v = dragged < 0.04 ? 0 : clamp(belt.v, FLICK);
     dirty = true;
     removeEventListener('pointermove', move);

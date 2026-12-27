@@ -24,6 +24,12 @@
     location.replace(`${BASE}/t/${wanted}/${location.search}`);
   }
 
+  /* The service names the pointer in the HTML; redo that for the saved one. */
+  const pointer = stored()?.state.cursor;
+  const pointers = __POINTERS__;
+  const pointerBase = pointers[pointer === 'theme' ? `theme:${rendered}` : pointer];
+  if (rendered && pointerBase) document.documentElement.dataset.cursor = pointerBase;
+
   const seed = async (name) => (await realFetch(`${BASE}/api/${name}.json`)).json();
   const reply = (status, body, headers = {}) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -76,7 +82,7 @@
   }
 
   async function api(name, method, init) {
-    if (name === 'themes') return reply(200, await seed('themes'));
+    if (name === 'themes' || name === 'cursors') return reply(200, await seed(name));
     if (name === 'state' && method === 'GET') {
       const { tag, state } = await getState();
       return reply(200, state, { ETag: tag });

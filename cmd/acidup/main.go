@@ -19,6 +19,7 @@ import (
 	"github.com/Twinkle661/acidup"
 	"github.com/Twinkle661/acidup/internal/auth"
 	"github.com/Twinkle661/acidup/internal/config"
+	"github.com/Twinkle661/acidup/internal/cursors"
 	"github.com/Twinkle661/acidup/internal/icons"
 	"github.com/Twinkle661/acidup/internal/server"
 	"github.com/Twinkle661/acidup/internal/store"
@@ -75,11 +76,13 @@ func serve() error {
 		server.QueueFavicons(fav, current)
 	}
 
+	themeReg := themes.NewRegistry(acidup.Themes(), filepath.Join(cfg.DataDir, "themes"))
 	h, err := server.New(server.Deps{
 		Web:      acidup.Web(),
 		Vendor:   acidup.Vendor(),
 		Store:    st,
-		Themes:   themes.NewRegistry(acidup.Themes(), filepath.Join(cfg.DataDir, "themes")),
+		Themes:   themeReg,
+		Cursors:  cursors.NewRegistry(acidup.Cursors(), filepath.Join(cfg.DataDir, "cursors"), themeReg),
 		Icons:    iconDir,
 		Favicons: fav,
 		Auth:     auth.New(cfg.Auth),

@@ -95,6 +95,7 @@ func TestEmptyLinksSerialiseAsArray(t *testing.T) {
 }
 
 func TestValidate(t *testing.T) {
+	wellFormed := func(id string) bool { return id != "../x" }
 	exists := func(id string) bool { return id == "t" }
 	cases := map[string]func(*State){
 		"unknown theme":   func(s *State) { s.Theme = "nope" },
@@ -103,12 +104,13 @@ func TestValidate(t *testing.T) {
 		"duplicate group": func(s *State) { s.Groups = append(s.Groups, Group{Name: "AI"}) },
 		"icon traversal":  func(s *State) { s.Groups[0].Links[0].Icon = "/icons/../state.json" },
 		"icon bad scheme": func(s *State) { s.Groups[0].Links[0].Icon = "data:image/png;base64,AAAA" },
+		"bad pointer id":  func(s *State) { s.Cursor = "../x" },
 		"future version":  func(s *State) { s.Version = 99 },
 	}
 	for name, mutate := range cases {
 		st := sample()
 		mutate(&st)
-		if err := st.Validate(exists); err == nil {
+		if err := st.Validate(exists, wellFormed); err == nil {
 			t.Errorf("%s: expected an error", name)
 		}
 	}
@@ -116,7 +118,7 @@ func TestValidate(t *testing.T) {
 	st := sample()
 	st.Groups[0].Links[0].IconURL = "/icons/auto/x.png"
 	st.Groups[0].Links[0].Icon = "/icons/abc.png"
-	if err := st.Validate(exists); err != nil {
+	if err := st.Validate(exists, wellFormed); err != nil {
 		t.Fatal(err)
 	}
 	if st.Groups[0].Links[0].IconURL != "" {

@@ -1,0 +1,9 @@
+{
+  "name": "Liquid Chrome",
+  "states": {
+    "default":  { "image": "default.png",  "hotspot": [3, 3],   "frames": 24, "seconds": 2.4 },
+    "link":     { "image": "link.png",     "hotspot": [3, 3],   "frames": 24, "seconds": 1.5 },
+    "grab":     { "image": "grab.png",     "hotspot": [15, 15], "frames": 24, "seconds": 2.2 },
+    "grabbing": { "image": "grabbing.png", "hotspot": [15, 15], "frames": 24, "seconds": 1.5 }
+  }
+}
