@@ -77,3 +77,13 @@ func TestBuiltinPointersAreComplete(t *testing.T) {
 		}
 	}
 }
+
+// An old id must lead to a theme that exists.
+func TestRenamedThemesExist(t *testing.T) {
+	reg := themes.NewRegistry(Themes(), "")
+	for old, now := range themes.Renamed {
+		if !reg.Exists(now) {
+			t.Errorf("%s was renamed to %s, which does not exist", old, now)
+		}
+	}
+}

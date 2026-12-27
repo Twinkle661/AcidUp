@@ -229,6 +229,30 @@ func TestStaticCaching(t *testing.T) {
 	}
 }
 
+func TestRenamedThemes(t *testing.T) {
+	themes.Renamed["old"] = "tinted"
+	themes.Renamed["demo"] = "tinted" // exists under its own id, so it stays
+	t.Cleanup(func() { delete(themes.Renamed, "old"); delete(themes.Renamed, "demo") })
+
+	h, st := newTestServer(t, config.Auth{})
+	if got, _ := st.Get(); got.Theme != "demo" {
+		t.Errorf("an existing theme was renamed to %q", got.Theme)
+	}
+	if rec := do(h, "GET", "/?preview=old", nil, nil); rec.Code != 200 || !strings.Contains(rec.Body.String(), "/themes/tinted/") {
+		t.Errorf("old preview link: %d %s", rec.Code, rec.Body)
+	}
+
+	state, etag := st.Get()
+	state.Theme, state.Cursor = "old", "old/wedge"
+	body, _ := json.Marshal(state)
+	if rec := do(h, "PUT", "/api/state", body, map[string]string{"If-Match": etag}); rec.Code != 200 {
+		t.Fatalf("PUT with an old id: %d %s", rec.Code, rec.Body)
+	}
+	if got, _ := st.Get(); got.Theme != "tinted" || got.Cursor != "tinted/wedge" {
+		t.Errorf("saved as %q, %q", got.Theme, got.Cursor)
+	}
+}
+
 func TestOwnFavicon(t *testing.T) {
 	h, _ := newTestServer(t, config.Auth{Enabled: true, Username: "u", Password: "p"})
 	rec := do(h, "GET", "/favicon.ico", nil, nil)

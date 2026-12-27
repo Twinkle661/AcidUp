@@ -10,7 +10,7 @@
 
 </div>
 
-[![Acid Chrome: a cloaked figure in liquid chrome, melting into a pool, beside a chrome eclipse with the links hanging inside it](docs/acid-chrome.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-chrome)
+[![The themes in turn: a liquid chrome figure turning, bottles arriving on a conveyor belt, a chrome statue in the rain, a flooded pool hall](docs/reel.webp)](https://twinkle661.github.io/AcidUp/)
 
 You open a new window many times a day. AcidUp makes that a place worth arriving
 at: a full-screen WebGL scene, with your links built into the scenery.
@@ -22,18 +22,20 @@ well; this one spends everything on the view.
 
 They all run live in the browser. Click any picture to step inside.
 
-### Acid Chrome
+### Vitriol
 
-The one above. A figure melts into a pool of liquid metal and turns to follow
-your pointer, slowly, as if through honey. Your links hang like an earring inside
-an eclipse.
+What the alchemists called sulphuric acid. A cloaked figure melts into a pool of
+liquid metal and turns to follow your pointer, slowly, as if through honey. Your
+links hang like an earring inside an eclipse.
 
-### Acid Vending
+[![Vitriol: a cloaked figure in liquid chrome, melting into a pool, beside a chrome eclipse with the links hanging inside it](docs/vitriol.webp)](https://twinkle661.github.io/AcidUp/?preview=vitriol)
 
-David in chrome, among red light tubes, behind a pane of glass in light rain.
-The links are the lit shelves of a vending machine's screen.
+### Last Call
 
-[![Acid Vending: a chrome statue among red light tubes, seen through a rainy pane with a vending machine's screen on it](docs/acid-vending.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-vending)
+Late, wet and red. David stands in chrome among light tubes, behind a pane of
+glass in light rain. The links are the lit shelves of a vending machine's screen.
+
+[![Last Call: a chrome statue among red light tubes, seen through a rainy pane with a vending machine's screen on it](docs/last-call.webp)](https://twinkle661.github.io/AcidUp/?preview=last-call)
 
 ### pH 7.4
 
@@ -42,21 +44,21 @@ looking in through the windows.
 
 [![pH 7.4: a swim ring in an empty pool hall, a giant stone face at the windows, links floating on the water](docs/ph74.webp)](https://twinkle661.github.io/AcidUp/?preview=ph74)
 
-### Acid Citrus
+### Citrus Press
 
 Printed fruit, slightly out of register, above a soda machine. Every link is a
 drink on the conveyor belt.
 
-[![Acid Citrus: printed citrus slices on yellow, above a vending machine with a bottle for each link](docs/acid-citrus.webp)](https://twinkle661.github.io/AcidUp/?preview=acid-citrus)
+[![Citrus Press: printed citrus slices on yellow, above a vending machine with a bottle for each link](docs/citrus-press.webp)](https://twinkle661.github.io/AcidUp/?preview=citrus-press)
 
 There is also [Acid Slime](https://twinkle661.github.io/AcidUp/?preview=acid-slime), the first one: a neon tunnel
 above scrolling rows of links.
 
 Two animated mouse pointers come along too: **Liquid Chrome**, for any theme, and
-**Citrus Slice**, which belongs to Acid Citrus. Your own pointer stays until you
+**Citrus Slice**, which belongs to Citrus Press. Your own pointer stays until you
 pick one.
 
-> Acid Chrome, Acid Vending and pH 7.4 ask the most of a graphics card.
+> Vitriol, Last Call and pH 7.4 ask the most of a graphics card.
 
 ## Make it yours
 

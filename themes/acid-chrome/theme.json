@@ -1,8 +1,0 @@
-{
-  "name": "Acid Chrome",
-  "background": "background.js",
-  "dock": "dock.js",
-  "styles": ["dock.css", "theme.css"],
-  "colors": ["#8f7bff", "#c6ff00"],
-  "params": {}
-}

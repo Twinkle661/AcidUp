@@ -4,7 +4,7 @@
   Pure functions, no DOM. The text exists only in the browser: the server still
   stores and validates state.json, and never sees this format.
 
-    theme: acid-citrus
+    theme: citrus-press
     pointer: system                               ("theme", or a pointer's id)
     title: Welcome, Master
     …

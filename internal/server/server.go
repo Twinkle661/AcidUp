@@ -54,6 +54,12 @@ func New(d Deps) (http.Handler, error) {
 		return nil, err
 	}
 	s := &server{Deps: d, index: idx}
+	st, etag := d.Store.Get()
+	if s.followRenames(&st) {
+		if _, err := d.Store.Put(st, etag); err != nil {
+			return nil, err
+		}
+	}
 	guard := d.Auth.Middleware
 
 	mux := http.NewServeMux()
@@ -103,6 +109,7 @@ type pageData struct {
 func (s *server) page(w http.ResponseWriter, r *http.Request) {
 	st, _ := s.Store.Get()
 	if id := r.URL.Query().Get("preview"); id != "" {
+		id = s.Themes.CurrentID(id)
 		if !s.Themes.Exists(id) {
 			http.NotFound(w, r)
 			return
@@ -176,6 +183,7 @@ func (s *server) putState(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "invalid JSON: "+err.Error())
 		return
 	}
+	s.followRenames(&st) // e.g. an editor left open during an upgrade
 	if err := st.Validate(s.Themes.Exists, cursors.ValidSetting); err != nil {
 		writeErr(w, http.StatusUnprocessableEntity, err.Error())
 		return
@@ -193,6 +201,18 @@ func (s *server) putState(w http.ResponseWriter, r *http.Request) {
 	QueueFavicons(s.Favicons, st)
 	w.Header().Set("ETag", etag)
 	writeJSON(w, http.StatusOK, map[string]string{"etag": etag})
+}
+
+// followRenames replaces ids of themes that have since been renamed, in the
+// theme and in the pointer that comes with it. It reports whether it changed st.
+func (s *server) followRenames(st *store.State) bool {
+	theme, cursor := s.Themes.CurrentID(st.Theme), st.Cursor
+	if owner, id, nested := strings.Cut(cursor, "/"); nested {
+		cursor = s.Themes.CurrentID(owner) + "/" + id
+	}
+	changed := theme != st.Theme || cursor != st.Cursor
+	st.Theme, st.Cursor = theme, cursor
+	return changed
 }
 
 // QueueFavicons asks for favicons of links that have no manual icon.

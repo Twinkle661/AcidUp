@@ -59,7 +59,7 @@ func serve() error {
 	}
 	st, err := store.Open(filepath.Join(cfg.DataDir, "state.json"), func() (store.State, error) {
 		slog.Info("no state.json yet; writing the built-in seed", "data_dir", cfg.DataDir)
-		return loadSeed(iconDir)
+		return loadSeed()
 	})
 	if err != nil {
 		return err

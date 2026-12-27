@@ -1,0 +1,71 @@
+/*
+  Last Call — skin
+  ---------------------------------------------------------------------------
+  Once the background runs (html.is-glass), the page is painted onto the glass
+  and the original is only there to be clicked, focused and read aloud. Without
+  WebGL it shows as it is, so the colours here have to work on their own too.
+*/
+
+@font-face { font-family: "Tektur"; font-weight: 500; font-display: swap; src: url("assets/fonts/Tektur-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "Tektur"; font-weight: 700; font-display: swap; src: url("assets/fonts/Tektur-latin-700.woff2") format("woff2"); }
+@font-face { font-family: "Tektur"; font-weight: 900; font-display: swap; src: url("assets/fonts/Tektur-latin-900.woff2") format("woff2"); }
+@font-face { font-family: "DotGothic16"; font-weight: 400; font-display: swap; src: url("assets/fonts/DotGothic16-kana.woff2") format("woff2"); }
+
+:root {
+  --font-display: "DotGothic16", "Tektur", ui-monospace, monospace;
+  --font-body: "Tektur", "DotGothic16", system-ui, sans-serif;
+  --font-digits: "Tektur", "DotGothic16", ui-monospace, monospace;
+
+  --color-bg: #0b0303;
+  --color-text: #ff4338;
+  --color-text-muted: #ff4338;
+  --color-text-faint: #d63a31;
+  --color-primary: #ffe0b4;
+  --color-primary-hover: #fff3dc;
+  --color-secondary: #ff8672;
+  --glass-fill: transparent;
+  --glass-fill-strong: #2a0a08;
+  --glass-shadow: none;
+  --dock-bg: transparent;
+
+  --ink: #160202;
+  --edge: 4vw;               /* page margin on the left */
+}
+
+.is-glass .shell { opacity: 0; }
+html:not(.is-glass) #scene { visibility: hidden; }
+
+/* ---- page: big title top left, name bottom left, machine on the right ---- */
+
+.shell { position: fixed; inset: 0; display: block; overflow: hidden; }
+.top-info, .top-row { display: contents; }
+
+.hero-copy, .brand { position: absolute; left: var(--edge); z-index: 1; }
+.top-meta { position: fixed; left: var(--edge); }
+
+.hero-copy { top: 6vh; max-width: 32vw; margin: 0; gap: 14px; pointer-events: none; }
+h1 {
+  max-height: 2.85em;        /* three lines; more would reach the brand */
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: clamp(44px, 5.9vw, 112px);
+  line-height: .95;
+  letter-spacing: -.035em;
+  order: -1;                 /* above the eyebrow */
+}
+.eyebrow { font-size: 17px; font-weight: 700; }
+.top-meta { bottom: calc(6vh + clamp(30px, 2.8vw, 52px) + 44px); font-size: 15px; font-weight: 700; }
+
+.brand { bottom: 6vh; gap: 2px; line-height: 1; pointer-events: auto; }
+.brand-en { order: -1; font-family: var(--font-body); font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: .03em; }
+.brand-jp { font-size: clamp(30px, 2.8vw, 52px); letter-spacing: -.04em; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .shell { padding: 0; }
+  .hero-copy { top: 20px; left: 16px; max-width: 62vw; }
+  h1 { max-height: 1.9em; font-size: 34px; }
+  .brand { top: calc(20px + 34px * 2); bottom: auto; left: 16px; }
+  .brand-jp { font-size: 17px; }
+  .brand-en, .eyebrow, .top-meta { display: none; }
+}

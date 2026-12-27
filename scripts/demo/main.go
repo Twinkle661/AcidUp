@@ -67,13 +67,6 @@ func build(out, base string, wait time.Duration) error {
 	if err != nil {
 		return err
 	}
-	seedIcons, err := fs.Sub(acidup.Seed(), "icons")
-	if err != nil {
-		return err
-	}
-	if err := copyTree(seedIcons, iconRoot, nil); err != nil {
-		return err
-	}
 	st, err := store.Open(filepath.Join(tmp, "state.json"), func() (store.State, error) {
 		var s store.State
 		raw, err := fs.ReadFile(acidup.Seed(), "state.json")
@@ -144,7 +137,11 @@ func build(out, base string, wait time.Duration) error {
 	if err != nil {
 		return err
 	}
-	if err := write(filepath.Join(out, "demo.js"), []byte(strings.NewReplacer("__BASE__", base, "__THEMES__", strings.Join(ids, " "), "__POINTERS__", string(pointerJSON)).Replace(shim))); err != nil {
+	renamedJSON, err := json.Marshal(themes.Renamed)
+	if err != nil {
+		return err
+	}
+	if err := write(filepath.Join(out, "demo.js"), []byte(strings.NewReplacer("__RENAMED__", string(renamedJSON), "__BASE__", base, "__THEMES__", strings.Join(ids, " "), "__POINTERS__", string(pointerJSON)).Replace(shim))); err != nil {
 		return err
 	}
 

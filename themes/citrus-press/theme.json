@@ -1,0 +1,9 @@
+{
+  "name": "Citrus Press",
+  "background": "background.js",
+  "dock": "dock.js",
+  "styles": ["dock.css", "theme.css"],
+  "colors": ["#1c2f9c", "#ff4d8f"],
+  "cursor": "citrus-press/citrus-slice",
+  "params": {}
+}
