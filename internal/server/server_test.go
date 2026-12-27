@@ -25,9 +25,10 @@ func newTestServer(t *testing.T, authCfg config.Auth) (http.Handler, *store.Stor
 	t.Helper()
 	dir := t.TempDir()
 	web := fstest.MapFS{
-		"index.html":    {Data: []byte(`<title>{{.Content.PageTitle}}</title>{{range .Styles}}<link href="{{.}}">{{end}}<canvas data-module="{{.Background}}" data-params="{{.Params}}" data-dock="{{.Dock}}" data-cursor="{{.Cursor}}">`)},
-		"admin.html":    {Data: []byte("admin")},
-		"core/core.css": {Data: []byte("body{}")},
+		"index.html":       {Data: []byte(`<title>{{.Content.PageTitle}}</title>{{range .Styles}}<link href="{{.}}">{{end}}<canvas data-module="{{.Background}}" data-params="{{.Params}}" data-dock="{{.Dock}}" data-cursor="{{.Cursor}}">`)},
+		"admin.html":       {Data: []byte("admin")},
+		"core/core.css":    {Data: []byte("body{}")},
+		"core/favicon.ico": {Data: []byte("ico")},
 	}
 	builtin := fstest.MapFS{
 		"demo/theme.json":                  {Data: []byte(`{"name":"Demo","background":"bg.js","dock":"dock.js","styles":["a.css"],"params":{"k":1}}`)},
@@ -225,6 +226,14 @@ func TestStaticCaching(t *testing.T) {
 	}
 	if rec := do(h, "GET", "/core/../admin.html", nil, nil); rec.Code == 200 && rec.Body.String() == "admin" {
 		t.Fatal("path traversal reached admin.html")
+	}
+}
+
+func TestOwnFavicon(t *testing.T) {
+	h, _ := newTestServer(t, config.Auth{Enabled: true, Username: "u", Password: "p"})
+	rec := do(h, "GET", "/favicon.ico", nil, nil)
+	if rec.Code != 200 || rec.Body.String() != "ico" || rec.Header().Get("Content-Type") != "image/x-icon" {
+		t.Fatalf("GET /favicon.ico: %d %q %q", rec.Code, rec.Header().Get("Content-Type"), rec.Body)
 	}
 }
 
