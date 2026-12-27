@@ -16,9 +16,9 @@ active theme are edited in the browser at `/admin`.
 
 Four themes are built in; click a picture to try one:
 
-- **[Acid Slime](https://twinkle661.github.io/AcidUp/?preview=acid-slime)**, the
-  default: a neon tunnel above scrolling rows of links.
-- **Acid Citrus**: printed fruit above a soda machine.
+- **Acid Citrus**, the default: printed fruit above a soda machine.
+- **[Acid Slime](https://twinkle661.github.io/AcidUp/?preview=acid-slime)**: a
+  neon tunnel above scrolling rows of links.
 - **pH 7.4**: an empty swimming pool with the links floating on it.
 - **Acid Vending**: a chrome David behind a pane of glass in light rain, with a
   vending machine's screen on it. This one and pH 7.4 are the heaviest to draw.
