@@ -4,5 +4,6 @@
   "dock": "dock.js",
   "styles": ["dock.css", "theme.css"],
   "colors": ["#1c2f9c", "#ff4d8f"],
+  "cursor": "acid-citrus/citrus-slice",
   "params": {}
 }

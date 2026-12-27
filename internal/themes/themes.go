@@ -27,6 +27,10 @@ type Manifest struct {
 	// Dock is a JS module, relative to the theme directory, exporting
 	// mount(dock, ctx). Optional: without it, core shows a plain grid of links.
 	Dock string `json:"dock,omitempty"`
+	// Cursor is the id of the mouse pointer the theme recommends, its own
+	// ("<theme id>/<pointer id>") or any other. Optional. It shows only when the
+	// pointer setting is "theme".
+	Cursor string `json:"cursor,omitempty"`
 	// Params is passed to both mount() functions as ctx.params. Not shared with CSS.
 	Params json.RawMessage `json:"params,omitempty"`
 	// Colors are the theme's two main colours, "#rrggbb": first and second.

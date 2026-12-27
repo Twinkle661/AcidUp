@@ -13,6 +13,7 @@ import (
 
 	"github.com/Twinkle661/acidup/internal/auth"
 	"github.com/Twinkle661/acidup/internal/config"
+	"github.com/Twinkle661/acidup/internal/cursors"
 	"github.com/Twinkle661/acidup/internal/icons"
 	"github.com/Twinkle661/acidup/internal/store"
 	"github.com/Twinkle661/acidup/internal/themes"
@@ -24,16 +25,21 @@ func newTestServer(t *testing.T, authCfg config.Auth) (http.Handler, *store.Stor
 	t.Helper()
 	dir := t.TempDir()
 	web := fstest.MapFS{
-		"index.html":    {Data: []byte(`<title>{{.Content.PageTitle}}</title>{{range .Styles}}<link href="{{.}}">{{end}}<canvas data-module="{{.Background}}" data-params="{{.Params}}" data-dock="{{.Dock}}">`)},
+		"index.html":    {Data: []byte(`<title>{{.Content.PageTitle}}</title>{{range .Styles}}<link href="{{.}}">{{end}}<canvas data-module="{{.Background}}" data-params="{{.Params}}" data-dock="{{.Dock}}" data-cursor="{{.Cursor}}">`)},
 		"admin.html":    {Data: []byte("admin")},
 		"core/core.css": {Data: []byte("body{}")},
 	}
 	builtin := fstest.MapFS{
-		"demo/theme.json":   {Data: []byte(`{"name":"Demo","background":"bg.js","dock":"dock.js","styles":["a.css"],"params":{"k":1}}`)},
-		"demo/a.css":        {Data: []byte("a{}")},
-		"tinted/theme.json": {Data: []byte(`{"name":"Tinted","styles":["t.css"],"colors":["#05d9e8","#FF2D95"]}`)},
-		"badhue/theme.json": {Data: []byte(`{"name":"Bad hue","colors":["red"]}`)},
-		"broken/theme.json": {Data: []byte(`{"dock":"../dock.js"}`)},
+		"demo/theme.json":                  {Data: []byte(`{"name":"Demo","background":"bg.js","dock":"dock.js","styles":["a.css"],"params":{"k":1}}`)},
+		"demo/a.css":                       {Data: []byte("a{}")},
+		"tinted/theme.json":                {Data: []byte(`{"name":"Tinted","styles":["t.css"],"colors":["#05d9e8","#FF2D95"],"cursor":"tinted/wedge"}`)},
+		"badhue/theme.json":                {Data: []byte(`{"name":"Bad hue","colors":["red"]}`)},
+		"tinted/cursors/wedge/cursor.json": {Data: []byte(`{"name":"Wedge","states":{"default":{"image":"d.png"}}}`)},
+		"broken/theme.json":                {Data: []byte(`{"dock":"../dock.js"}`)},
+	}
+	pointers := fstest.MapFS{
+		"arrow/cursor.json": {Data: []byte(`{"name":"Arrow","states":{"default":{"image":"d.png","frames":2,"seconds":1}}}`)},
+		"arrow/d.png":       {Data: pngHeader},
 	}
 	vendor := fstest.MapFS{"three@1/three.js": {Data: []byte("export{}")}}
 
@@ -45,10 +51,11 @@ func newTestServer(t *testing.T, authCfg config.Auth) (http.Handler, *store.Stor
 		t.Fatal(err)
 	}
 	iconDir, _ := icons.NewDir(filepath.Join(dir, "icons"))
+	themeReg := themes.NewRegistry(builtin, filepath.Join(dir, "themes"))
 	h, err := New(Deps{
 		Web: web, Vendor: vendor, Store: st,
-		Themes: themes.NewRegistry(builtin, filepath.Join(dir, "themes")),
-		Icons:  iconDir, Auth: auth.New(authCfg),
+		Themes: themeReg, Cursors: cursors.NewRegistry(pointers, filepath.Join(dir, "cursors"), themeReg),
+		Icons: iconDir, Auth: auth.New(authCfg),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -262,5 +269,59 @@ func TestPutStateAcceptsWeakenedETag(t *testing.T) {
 
 	if rec := do(h, "PUT", "/api/state", body, map[string]string{"If-Match": "W/" + etag}); rec.Code != 200 {
 		t.Fatalf("weak etag: %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestPointerSetting(t *testing.T) {
+	h, st := newTestServer(t, config.Auth{})
+	set := func(theme, cursor string) {
+		t.Helper()
+		s, tag := st.Get()
+		s.Theme, s.Cursor = theme, cursor
+		body, _ := json.Marshal(s)
+		if rec := do(h, "PUT", "/api/state", body, map[string]string{"If-Match": tag}); rec.Code != 200 {
+			t.Fatalf("save %q: %d %s", cursor, rec.Code, rec.Body)
+		}
+	}
+	for _, c := range []struct{ theme, cursor, want string }{
+		{"demo", "", ""},
+		{"demo", "system", ""},
+		{"demo", "theme", ""}, // demo recommends none
+		{"tinted", "theme", "/themes/tinted/cursors/wedge/"},
+		{"demo", "tinted/wedge", "/themes/tinted/cursors/wedge/"}, // any pointer, any theme
+		{"demo", "arrow", "/cursors/arrow/"},
+		{"demo", "gone", ""}, // saved all the same; the page falls back
+		{"demo", "gone/too", ""},
+	} {
+		set(c.theme, c.cursor)
+		if body := do(h, "GET", "/", nil, nil).Body.String(); !strings.Contains(body, `data-cursor="`+c.want+`"`) {
+			t.Errorf("theme %q, pointer %q: want %q in %s", c.theme, c.cursor, c.want, body)
+		}
+	}
+
+	s, tag := st.Get()
+	s.Cursor = "../x"
+	body, _ := json.Marshal(s)
+	if rec := do(h, "PUT", "/api/state", body, map[string]string{"If-Match": tag}); rec.Code != 422 {
+		t.Errorf("malformed pointer id: %d", rec.Code)
+	}
+}
+
+func TestPointerListAndFiles(t *testing.T) {
+	h, _ := newTestServer(t, config.Auth{})
+	var list []cursorInfo
+	json.Unmarshal(do(h, "GET", "/api/cursors", nil, nil).Body.Bytes(), &list)
+	if len(list) != 2 || list[0].ID != "arrow" || list[1].Image != "/themes/tinted/cursors/wedge/d.png" {
+		t.Fatalf("%+v", list)
+	}
+	for path, want := range map[string]int{
+		"/cursors/arrow/cursor.json":               200,
+		"/cursors/arrow/d.png":                     200,
+		"/cursors/nope/cursor.json":                404,
+		"/themes/tinted/cursors/wedge/cursor.json": 200,
+	} {
+		if rec := do(h, "GET", path, nil, nil); rec.Code != want {
+			t.Errorf("%s: %d", path, rec.Code)
+		}
 	}
 }

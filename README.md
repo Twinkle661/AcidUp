@@ -14,7 +14,7 @@ A self-hosted start page: your links in a dock, on top of a WebGL background.
 
 It ships as one Go binary with everything embedded (page, three.js, fonts,
 the built-in themes), so it works fully offline. Links, page copy and the
-active theme are edited in the browser at `/admin`.
+active theme and pointer are edited in the browser at `/admin`.
 
 Five themes are built in; click a picture to try one:
 
@@ -29,7 +29,11 @@ Five themes are built in; click a picture to try one:
 
 Acid Chrome, Acid Vending and pH 7.4 are the heaviest to draw.
 
-To make your own, see [THEMING.md](THEMING.md).
+The mouse pointer is a separate choice, and starts as your own. Two animated
+ones are built in: **Liquid Chrome**, for any theme, and **Citrus Slice**, which
+comes with Acid Citrus.
+
+To make your own theme or pointer, see [THEMING.md](THEMING.md).
 
 ## Use it without hosting
 
@@ -138,9 +142,10 @@ with the active theme's two `colors` (see [THEMING.md](THEMING.md)).
 
 ```
 data/
-├── state.json      links, page copy, active theme (written atomically by the service)
+├── state.json      links, page copy, active theme and pointer (written atomically by the service)
 ├── icons/          uploaded icons (content-addressed) + auto/ fetched favicons
-└── themes/         optional: your own themes (see THEMING.md)
+├── themes/         optional: your own themes (see THEMING.md)
+└── cursors/        optional: your own mouse pointers (see THEMING.md)
 ```
 
 It is all plain files, so back it up with restic or similar. The image runs as
@@ -174,8 +179,8 @@ scripts/vendor-three.sh        # re-vendor three.js (needs npm)
 go run ./scripts/demo -out _site   # the static demo, for a web server's root
 ```
 
-Layout: `cmd/acidup` (entry point), `internal/{config,store,auth,icons,themes,server}`,
-`web/` (core page and admin), `themes/` (built-in themes), `third_party/`
+Layout: `cmd/acidup` (entry point), `internal/{config,store,auth,icons,themes,cursors,server}`,
+`web/` (core page and admin), `themes/` (built-in themes), `cursors/` (pointers for any theme), `third_party/`
 (browser libraries, served at `/vendor/`), `seed/`.
 
 ## Licences

@@ -1,0 +1,9 @@
+{
+  "name": "Citrus Slice",
+  "states": {
+    "default":  { "image": "default.png",  "hotspot": [3, 3],   "frames": 12, "seconds": 1.6 },
+    "link":     { "image": "link.png",     "hotspot": [3, 3],   "frames": 12, "seconds": 1.2 },
+    "grab":     { "image": "grab.png",     "hotspot": [14, 18], "frames": 12, "seconds": 1.4 },
+    "grabbing": { "image": "grabbing.png", "hotspot": [15, 19], "frames": 12, "seconds": 1.0 }
+  }
+}

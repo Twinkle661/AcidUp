@@ -11,6 +11,7 @@ themes/<id>/
 ├── background.js   optional: WebGL / canvas background
 ├── dock.js         optional: the dock
 ├── theme.css       skin
+├── cursors/        optional: mouse pointers that come with the theme
 └── assets/         anything the theme loads (fonts, models, textures)
 ```
 
@@ -39,6 +40,7 @@ replaces it. New theme directories show up in `/admin` without a restart.
 | `styles`     | Stylesheets, relative to the theme directory, loaded after `core.css` in this order. |
 | `dock`       | Optional. A JS module, relative to the theme directory. Without it the page shows a plain grid of links. |
 | `colors`     | Optional. The theme's two main colours as `"#rrggbb"`. `/admin` tints itself with them; see below. |
+| `cursor`     | Optional. The id of the mouse pointer the theme recommends; see [Pointers](#pointers). |
 | `params`     | Any JSON. Passed to both `mount()` functions only. It is not exposed to CSS. |
 
 ### `colors`
@@ -112,6 +114,54 @@ export function mount(dock, { groups, links, params, baseUrl }) {
 
 `themes/acid-slime/dock.js` (scrolling rows) is the short example,
 `themes/acid-citrus/dock.js` (a vending machine) the long one.
+
+## Pointers
+
+A mouse pointer is a directory with a `cursor.json` and its images. It does not
+belong to the theme's looks: people choose a pointer and a theme separately in
+`/admin`, and any pointer works with any theme. It can live in two places:
+
+| directory | id | for |
+|-----------|----|-----|
+| `cursors/<id>/` | `<id>` | one that suits every theme |
+| `themes/<theme>/cursors/<id>/` | `<theme>/<id>` | one drawn for a theme, so they can be shared together |
+
+Your own go under `<data_dir>` in the same two places.
+
+To recommend one, put its id in `theme.json`, for example
+`"cursor": "acid-citrus/citrus-slice"`. It shows when the pointer setting is
+*From the theme*; the default setting is the system pointer.
+
+```json
+{
+  "name": "Liquid Chrome",
+  "states": {
+    "default":  { "image": "default.png", "hotspot": [3, 3], "frames": 24, "seconds": 2.4 },
+    "link":     { "image": "link.png",    "hotspot": [3, 3], "frames": 24, "seconds": 1.5 },
+    "grab":     { "image": "grab.png",    "hotspot": [15, 15] },
+    "grabbing": { "image": "grabbing.png", "hotspot": [15, 15] }
+  }
+}
+```
+
+- Only `default` is required. The browser's own pointer stands in for the rest.
+- A pointer always shows at 32×32. Draw each frame at 64×64 to be sharp on
+  high-density screens.
+- An animated `image` is one strip, its square frames side by side from left to
+  right. `frames` counts them (at most 60) and `seconds` is the length of one
+  loop. With `prefers-reduced-motion` only the first frame shows.
+- `hotspot` is the pixel that clicks, from 0 to 31 each way.
+- Use only files from the pointer's own directory, or it breaks under other
+  themes. An effect that changes the scene, like ripples under the mouse, is
+  part of the theme's background instead.
+
+In your CSS, name the state and keep the keyword as fallback. Links and buttons
+already do this:
+
+```css
+.my-belt { cursor: var(--cursor-grab, grab); }
+.my-belt:active { cursor: var(--cursor-grabbing, grabbing); }
+```
 
 ## Skin
 

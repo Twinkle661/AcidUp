@@ -10,7 +10,7 @@
   The background is the theme's JS module, mounted on canvas#scene by
   /core/theme.js. Switching theme = save in /admin, then reload.
 -->
-<html lang="en" data-theme="{{.ThemeID}}">
+<html lang="en" data-theme="{{.ThemeID}}"{{with .Cursor}} data-cursor="{{.}}"{{end}}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -79,6 +79,7 @@
     </section>
   </div>
 
+  <script type="module" src="/core/cursor.js"></script>
   <script type="module" src="/core/theme.js"></script>
   <script type="module" src="/core/dock.js"></script>
 </body>

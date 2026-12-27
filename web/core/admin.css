@@ -98,8 +98,9 @@ body {
   font: 400 16px/1.4 "Familjen Grotesk", system-ui, sans-serif;
 }
 
+html { cursor: var(--cursor-default, auto); } /* the chosen pointer, see cursor.js */
 h1, h2, h3, p { margin: 0; }
-a { color: inherit; text-underline-offset: 4px; }
+a { color: inherit; text-underline-offset: 4px; cursor: var(--cursor-link, pointer); }
 a:hover { color: var(--main); }
 button, input, select, textarea { font: inherit; color: inherit; }
 ::placeholder { color: var(--mute); opacity: 1; }
@@ -112,10 +113,10 @@ button, .upload {
   border: 1px solid transparent;
   border-radius: 8px;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 }
 button:hover, .upload:hover { background: var(--raise); }
-button:disabled { opacity: 0.4; background: transparent; cursor: default; }
+button:disabled { opacity: 0.4; background: transparent; cursor: var(--cursor-default, default); }
 button[aria-pressed="true"] { background: var(--soft); }
 
 .outline { border-color: var(--edge); }
@@ -227,7 +228,7 @@ button[aria-pressed="true"] { background: var(--soft); }
 
 .group-tools { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 10px 0 20px -14px; font-size: 15px; color: var(--mute); }
 
-.link { width: 100%; min-height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 14px; border-radius: 10px; cursor: pointer; }
+.link { width: 100%; min-height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 14px; border-radius: 10px; cursor: var(--cursor-link, pointer); }
 .link:hover { background: var(--raise); }
 .link[aria-pressed="true"] { background: var(--soft); }
 .link-text { flex: 1; min-width: 0; }
@@ -273,6 +274,15 @@ button[aria-pressed="true"] { background: var(--soft); }
   transform: scale(var(--scale, 0.5));
   pointer-events: none;
 }
+
+/* ---- pointer page ------------------------------------------------------- */
+
+/* First frame of the strip. Pointers are light or dark, so show them on both. */
+.pointer-art { flex: none; width: 40px; height: 40px; border-radius: 6px; background: linear-gradient(90deg, #fff 50%, #222 50%); }
+.pointer-art span { display: block; width: 32px; height: 32px; margin: 4px; background: 0 0 / auto 32px no-repeat; }
+.try { display: flex; flex-wrap: wrap; gap: 8px; padding: 32px; border-radius: 12px; background: var(--panel); }
+.try .drag { cursor: var(--cursor-grab, grab); }
+.try .drag:active { cursor: var(--cursor-grabbing, grabbing); }
 
 /* ---- text mode ---------------------------------------------------------- */
 

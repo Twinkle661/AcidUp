@@ -30,12 +30,14 @@
 */
 
 import { parseText, toText } from './admin-text.js';
+import { useCursor } from './cursor.js';
 
 /* ---- model -------------------------------------------------------------- */
 
 let state = null;
 let etag = null;
 let themes = null; // null: the list could not be loaded
+let cursors = null; // same
 let dirty = false;
 let revision = 0; // counts edits, so a save can tell if you kept typing
 let saving = false;
@@ -46,7 +48,7 @@ let conflict = false;
 let mode = 'groups';
 let text = null; // edited text, or null while it is the same as state
 let dirtyBeforeText = false;
-let sel = { page: null, g: 0, l: null }; // page: 'text' | 'theme' | null
+let sel = { page: null, g: 0, l: null }; // page: 'text' | 'theme' | 'pointer' | null
 let query = '';
 let pasted = '';
 let undoGroups = null;
@@ -322,7 +324,8 @@ function renderNav() {
         sel.l = null;
       }), { class: 'muted', 'data-key': 'sort-links' }),
       button('Page text', () => select({ page: 'text' }, 'main'), { 'data-key': 'page-text', 'aria-pressed': current(sel.page === 'text') }),
-      button(`Theme: ${themeName()}`, () => select({ page: 'theme' }, 'main'), { 'data-key': 'page-theme', 'aria-pressed': current(sel.page === 'theme') })
+      button(`Theme: ${themeName()}`, () => select({ page: 'theme' }, 'main'), { 'data-key': 'page-theme', 'aria-pressed': current(sel.page === 'theme') }),
+      button(`Pointer: ${cursorName(state.cursor)}`, () => select({ page: 'pointer' }, 'main'), { 'data-key': 'page-pointer', 'aria-pressed': current(sel.page === 'pointer') })
     )
   );
 }
@@ -361,6 +364,7 @@ function renderMain() {
   if (finding) fill(mainEl, foundPage());
   else if (sel.page === 'text') fill(mainEl, textPage());
   else if (sel.page === 'theme') renderThemePage();
+  else if (sel.page === 'pointer') fill(mainEl, pointerPage());
   else if (state.groups[sel.g]) fill(mainEl, groupPage(state.groups[sel.g], sel.g));
   else fill(mainEl, back('All groups', 'nav'), h('p', { class: 'muted' }, 'No groups yet. Add one to start collecting links.'));
 }
@@ -633,9 +637,58 @@ function renderThemePage() {
         h('p', { class: 'small muted' }, 'The preview shows your saved links and text. Save to put the theme on your start page.')))));
 }
 
+/* ---- mouse pointer ------------------------------------------------------- */
+
+const cursorById = (id) => cursors?.find((cursor) => cursor.id === id);
+
+/* The pointer a setting stands for right now; undefined for the system's. */
+const resolveCursor = (setting) => cursorById(setting === 'theme' ? themeById(state.theme)?.cursor : setting);
+
+function cursorName(setting) {
+  if (!setting || setting === 'system') return 'System';
+  if (setting === 'theme') return 'From the theme';
+  return cursorById(setting)?.name ?? setting;
+}
+
+/* The editor wears the chosen pointer, so picking one is also trying it. */
+const applyCursor = () => useCursor(resolveCursor(state.cursor)?.base ?? null);
+
+function pointerPage() {
+  const setting = state.cursor || 'system';
+  const own = resolveCursor('theme');
+  const option = (id, cursor, note) => h('button', {
+    type: 'button', class: 'theme', 'data-key': `pointer-${id}`, 'aria-pressed': String(id === setting),
+    onclick: () => { if (id !== setting) edit(() => { state.cursor = id; }); }
+  },
+  h('span', { class: 'pointer-art', 'aria-hidden': 'true' },
+    cursor && h('span', { style: { 'background-image': `url("${cursor.image}")` } })),
+  h('span', { class: 'link-text' },
+    h('span', { class: 'cut' }, cursorName(id)),
+    h('span', { class: 'link-host cut' }, note)));
+
+  return h('div', {},
+    back('All groups', 'nav'),
+    h('h2', { class: 'title' }, 'Pointer'),
+    h('div', { class: 'themes' },
+      h('div', { class: 'theme-list', role: 'group', 'aria-label': 'Pointers' },
+        option('system', null, 'Your own mouse pointer'),
+        option('theme', own, `${themeName()}: ${own?.name ?? 'none, so your own'}`),
+        (cursors ?? []).map((cursor) => option(cursor.id, cursor, cursor.id.includes('/') ? `Comes with ${themeById(cursor.id.split('/')[0])?.name}` : 'Works with every theme')),
+        !cursors && h('p', { class: 'bad' }, 'Could not load the list of pointers. Reload the page to try again.')),
+      h('div', { class: 'theme-side' },
+        h('div', { class: 'try' },
+          button('Point at this', null, { class: 'outline' }),
+          button('Drag this', null, { class: 'outline drag' })),
+        cursors && setting !== 'system' && setting !== 'theme' && !cursorById(setting)
+          && h('p', { class: 'bad' }, `The saved pointer “${setting}” is missing, so your own shows. Everything else can still be saved.`),
+        h('p', { class: 'small muted' }, 'This page already uses the pointer you pick. Save to put it on your start page.'))));
+}
+
 /* ---- text view ---------------------------------------------------------- */
 
-const readText = () => parseText(text ?? toText(state), themes?.map((theme) => theme.id) ?? null);
+/* The saved pointer stays allowed even when its files are gone. */
+const readText = () => parseText(text ?? toText(state), themes?.map((theme) => theme.id) ?? null,
+  cursors && [...new Set(['system', 'theme', ...cursors.map((cursor) => cursor.id), ...(state.cursor ? [state.cursor] : [])])]);
 
 /* Read the edited text back into state. Icons the server had resolved are
    carried over by address, since the text does not mention them. */
@@ -644,6 +697,7 @@ function applyText(parsed) {
   state = {
     ...state,
     theme: parsed.theme,
+    cursor: parsed.cursor,
     content: { ...state.content, ...parsed.content },
     groups: parsed.groups.map((group) => ({
       name: group.name,
@@ -741,6 +795,7 @@ $('#mode-groups').addEventListener('click', () => {
 function renderGroupsView() {
   clampSelection();
   applyColors(state.theme);
+  applyCursor();
   renderNav();
   renderMain();
   renderEditor();
@@ -778,11 +833,11 @@ async function fetchState() {
   return { etag: tag, state: body };
 }
 
-async function fetchThemes() {
+async function fetchList(url) {
   try {
-    const res = await api('GET', '/api/themes');
-    themes = res.ok ? await res.json() : null;
-  } catch { themes = null; }
+    const res = await api('GET', url);
+    return res.ok ? await res.json() : null;
+  } catch { return null; }
 }
 
 /* Replace the page with the server's copy, dropping local edits. */
@@ -802,7 +857,7 @@ async function load() {
 /* First load: offer back unsaved edits from before a reload or crash. The
    draft keeps the ETag it was based on, so a save still detects conflicts. */
 async function start() {
-  await fetchThemes();
+  [themes, cursors] = await Promise.all([fetchList('/api/themes'), fetchList('/api/cursors')]);
   const draft = takeDraft();
   if (!draft || !window.confirm('Restore the unsaved edits from your last visit to this tab?')) {
     await load();

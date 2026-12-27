@@ -6,9 +6,10 @@
 //	GET  /api/state             links, copy, theme (+ resolved icon URLs)
 //	PUT  /api/state             replace state, If-Match required [auth]
 //	GET  /api/themes            available themes
+//	GET  /api/cursors           available mouse pointers
 //	POST /api/icons             upload an icon (multipart "file") [auth]
 //	GET  /healthz
-//	GET  /core/…  /vendor/…  /themes/<id>/…  /icons/…   static files
+//	GET  /core/…  /vendor/…  /themes/<id>/…  /cursors/<id>/…  /icons/…   static files
 package server
 
 import (
@@ -23,6 +24,7 @@ import (
 	"strings"
 
 	"github.com/Twinkle661/acidup/internal/auth"
+	"github.com/Twinkle661/acidup/internal/cursors"
 	"github.com/Twinkle661/acidup/internal/icons"
 	"github.com/Twinkle661/acidup/internal/store"
 	"github.com/Twinkle661/acidup/internal/themes"
@@ -33,6 +35,7 @@ type Deps struct {
 	Vendor   fs.FS
 	Store    *store.Store
 	Themes   *themes.Registry
+	Cursors  *cursors.Registry
 	Icons    *icons.Dir
 	Favicons *icons.Favicons // nil when fetching is disabled
 	Auth     auth.Authenticator
@@ -58,6 +61,7 @@ func New(d Deps) (http.Handler, error) {
 	mux.HandleFunc("GET /api/state", s.getState)
 	mux.Handle("PUT /api/state", guard(http.HandlerFunc(s.putState)))
 	mux.HandleFunc("GET /api/themes", s.listThemes)
+	mux.HandleFunc("GET /api/cursors", s.listCursors)
 	mux.Handle("POST /api/icons", guard(http.HandlerFunc(s.uploadIcon)))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok\n")) })
 
@@ -71,6 +75,7 @@ func New(d Deps) (http.Handler, error) {
 		serveFile(w, r, s.Vendor, p, cacheImmutable, &s.etags, "vendor/"+p)
 	})
 	mux.HandleFunc("GET /themes/{id}/{path...}", s.themeFile)
+	mux.HandleFunc("GET /cursors/{id}/{path...}", s.cursorFile)
 	mux.HandleFunc("GET /icons/{path...}", s.iconFile)
 
 	d.Auth.Routes(mux)
@@ -86,6 +91,7 @@ type pageData struct {
 	Background string
 	Params     string
 	Dock       string
+	Cursor     string // URL of the pointer's directory; "" for the system pointer
 }
 
 func (s *server) page(w http.ResponseWriter, r *http.Request) {
@@ -98,7 +104,11 @@ func (s *server) page(w http.ResponseWriter, r *http.Request) {
 		st.Theme = id
 	}
 	data := pageData{Content: st.Content, ThemeID: st.Theme, Params: "{}"}
-	if t, ok := s.Themes.Get(st.Theme); ok {
+	t, ok := s.Themes.Get(st.Theme)
+	if c, ok := s.Cursors.Resolve(st.Cursor, t); ok {
+		data.Cursor = c.Base
+	}
+	if ok {
 		base := "/themes/" + t.ID + "/"
 		for _, css := range t.Manifest.Styles {
 			data.Styles = append(data.Styles, base+path.Clean(css))
@@ -160,7 +170,7 @@ func (s *server) putState(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "invalid JSON: "+err.Error())
 		return
 	}
-	if err := st.Validate(s.Themes.Exists); err != nil {
+	if err := st.Validate(s.Themes.Exists, cursors.ValidSetting); err != nil {
 		writeErr(w, http.StatusUnprocessableEntity, err.Error())
 		return
 	}
@@ -199,12 +209,29 @@ type themeInfo struct {
 	Name    string   `json:"name"`
 	Builtin bool     `json:"builtin"`
 	Colors  []string `json:"colors,omitempty"` // two "#rrggbb" values, or absent
+	Cursor  string   `json:"cursor,omitempty"` // id of the recommended pointer
 }
 
 func (s *server) listThemes(w http.ResponseWriter, r *http.Request) {
 	out := []themeInfo{}
 	for _, t := range s.Themes.List() {
-		out = append(out, themeInfo{ID: t.ID, Name: t.Manifest.Name, Builtin: t.Builtin, Colors: t.Manifest.Colors})
+		out = append(out, themeInfo{ID: t.ID, Name: t.Manifest.Name, Builtin: t.Builtin, Colors: t.Manifest.Colors, Cursor: t.Manifest.Cursor})
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+type cursorInfo struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Builtin bool   `json:"builtin"`
+	Base    string `json:"base"`  // directory URL, for core/cursor.js
+	Image   string `json:"image"` // URL of the default state's strip
+}
+
+func (s *server) listCursors(w http.ResponseWriter, r *http.Request) {
+	out := []cursorInfo{}
+	for _, c := range s.Cursors.List() {
+		out = append(out, cursorInfo{ID: c.ID, Name: c.Manifest.Name, Builtin: c.Builtin, Base: c.Base, Image: c.Base + c.Manifest.States.Default.Image})
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -249,6 +276,22 @@ func (s *server) themeFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	serveFile(w, r, t.FS, p, cacheRevalidate, nil, "")
+}
+
+// cursorFile serves pointers that stand on their own. One inside a theme is
+// part of the theme's files.
+func (s *server) cursorFile(w http.ResponseWriter, r *http.Request) {
+	c, ok := s.Cursors.Get(r.PathValue("id"))
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	p := r.PathValue("path")
+	if c.Builtin {
+		serveFile(w, r, c.FS, p, cacheRevalidate, &s.etags, "cursors/"+c.ID+"/"+p)
+		return
+	}
+	serveFile(w, r, c.FS, p, cacheRevalidate, nil, "")
 }
 
 func (s *server) iconFile(w http.ResponseWriter, r *http.Request) {

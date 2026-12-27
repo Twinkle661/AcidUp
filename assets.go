@@ -9,7 +9,7 @@ import (
 	"io/fs"
 )
 
-//go:embed web third_party themes seed
+//go:embed web third_party themes cursors seed
 var files embed.FS
 
 func sub(dir string) fs.FS {
@@ -31,6 +31,9 @@ func Vendor() fs.FS { return sub("third_party") }
 
 // Themes holds the built-in themes, one directory per theme.
 func Themes() fs.FS { return sub("themes") }
+
+// Cursors holds the built-in pointers that belong to no theme, one directory each.
+func Cursors() fs.FS { return sub("cursors") }
 
 // Seed holds the first-run state and the icons it references.
 func Seed() fs.FS { return sub("seed") }

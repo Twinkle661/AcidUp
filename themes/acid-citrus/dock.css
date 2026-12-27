@@ -83,10 +83,11 @@
     background: var(--paper);
     border-radius: 10px;
     touch-action: pan-y;
-    cursor: grab;
+    cursor: var(--cursor-grab, grab);
   }
 
-  .vend-case:active { cursor: grabbing; }
+  .vend-case:active,
+  .vend-case.is-dragging .vend-slot { cursor: var(--cursor-grabbing, grabbing); } /* the drinks are links */
 
   .vend-glass {
     position: absolute;

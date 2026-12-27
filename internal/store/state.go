@@ -11,8 +11,11 @@ import (
 const SchemaVersion = 1
 
 type State struct {
-	Version int     `json:"version"`
-	Theme   string  `json:"theme"`
+	Version int    `json:"version"`
+	Theme   string `json:"theme"`
+	// Cursor is "system", "theme" (the one the theme recommends) or a pointer's
+	// id. Files from before it existed have none, which means "system".
+	Cursor  string  `json:"cursor,omitempty"`
 	Content Content `json:"content"`
 	Groups  []Group `json:"groups"`
 }
@@ -43,7 +46,9 @@ type Link struct {
 }
 
 // Validate checks a state submitted by a client. It also strips computed fields.
-func (s *State) Validate(themeExists func(string) bool) error {
+// validCursor must only judge the form of the setting: a pointer whose files are
+// gone must not block saving links.
+func (s *State) Validate(themeExists, validCursor func(string) bool) error {
 	if s.Version == 0 {
 		s.Version = SchemaVersion
 	}
@@ -52,6 +57,9 @@ func (s *State) Validate(themeExists func(string) bool) error {
 	}
 	if !themeExists(s.Theme) {
 		return fmt.Errorf("unknown theme %q", s.Theme)
+	}
+	if !validCursor(s.Cursor) {
+		return fmt.Errorf("bad pointer id %q", s.Cursor)
 	}
 	seen := map[string]bool{}
 	for gi := range s.Groups {
