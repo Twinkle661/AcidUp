@@ -1,0 +1,142 @@
+# Running AcidUp
+
+Installing, configuring and developing the service. For what it looks like, see
+the [README](../README.md).
+
+## Install
+
+Copy [`compose.example.yaml`](../compose.example.yaml) to `compose.yaml`, then:
+
+```sh
+docker compose up -d
+```
+
+That is all it needs. The defaults have auth off, so read [Auth](#auth) before
+making it reachable by anyone else.
+
+To upgrade: `docker compose pull && docker compose up -d`.
+
+### Image
+
+`ghcr.io/twinkle661/acidup`, for `linux/amd64` and `linux/arm64`.
+
+| tag | what it is |
+|-----|------------|
+| `latest` | the current `main` |
+| `sha-<commit>` | one exact commit, to pin or roll back to |
+
+Every push to `main` publishes both. There are no version numbers.
+
+### From source
+
+```sh
+go run ./cmd/acidup              # writes data to ./data
+docker build -t acidup .         # or `build: .` in compose.yaml
+```
+
+### First start
+
+On first start, with no `state.json` yet, the service writes the built-in
+seed (`seed/`).
+
+### Moving over from the live page
+
+If you have been using the [live page](https://twinkle661.github.io/AcidUp/),
+copy everything under *Text* in its [editor](https://twinkle661.github.io/AcidUp/admin/)
+and paste it into your own. First remove any `icon=…` that does not start with
+`http`, then upload those icons again.
+
+## Configuration
+
+`config.yaml` is the deploy config, written by hand and only read by the
+service. See [`config.example.yaml`](../config.example.yaml). Each value can also
+be set from the environment:
+
+| yaml | env | default |
+|------|-----|---------|
+| `listen` | `ACIDUP_LISTEN` | `:8080` |
+| `data_dir` | `ACIDUP_DATA_DIR` | `./data` (`/data` in the image) |
+| `auth.enabled` | `ACIDUP_AUTH_ENABLED` | `false` |
+| `auth.username` | `ACIDUP_USERNAME` | |
+| `auth.password` | `ACIDUP_PASSWORD` | |
+| `favicon.fetch` | | `true` |
+
+Priority: **environment > `.env` > `config.yaml` > defaults.** The `.env`
+file is read from next to `config.yaml`, or from `$ACIDUP_ENV_FILE`. It
+supports `KEY=value`, `export`, quotes and comments, but not `${VAR}`
+expansion. `$ACIDUP_CONFIG` sets the config path (default `./config.yaml`; in
+the image the working directory is `/`, so mount it at `/config.yaml`).
+
+### Auth
+
+HTTP Basic, off by default. When on, it protects `/admin` and every write
+(`PUT`/`POST`). The page and `GET /api/*` stay public. Use it behind HTTPS
+(Cloudflare Tunnel, a reverse proxy). Basic credentials are sent with every
+request. The service refuses to start if auth is enabled without a username
+and password.
+
+Login methods plug in through `internal/auth.Authenticator`. `auth.mode` is
+reserved for a future cookie/session method.
+
+> ⚠️ With `favicon.fetch` on, the server requests the URLs in your links. If
+> auth is off **and** the service is reachable from the internet, anyone can
+> make it fetch arbitrary URLs. Keep auth on in that case, or turn fetching off.
+
+## Editing
+
+`/admin` has two modes over the same data:
+
+- **Groups** (default): pick a group, paste an address to add a link to it,
+  select a link to edit it, drag to reorder or move between groups.
+- **Text**: everything as plain text, for bulk edits. Mistakes are listed by
+  line and block saving. This format exists only in the browser; the service
+  still stores `state.json`. Not offered on phone-width screens.
+
+The theme page previews a theme by loading `/?preview=<theme id>`, which renders
+the start page in that theme without saving anything. The editor tints itself
+with the active theme's two `colors` (see [THEMING.md](../THEMING.md)).
+
+## Data directory
+
+```
+data/
+├── state.json      links, page copy, active theme and pointer (written atomically by the service)
+├── icons/          uploaded icons (content-addressed) + auto/ fetched favicons
+├── themes/         optional: your own themes (see THEMING.md)
+└── cursors/        optional: your own mouse pointers (see THEMING.md)
+```
+
+It is all plain files, so back it up with restic or similar. The image runs as
+`1000:100` by default, so a bind-mounted `./data` owned by that user just works;
+for another owner set `user: "<uid>:<gid>"` in compose.
+
+## Icons
+
+Each link's icon is chosen in this order:
+
+1. The icon set in `/admin`: an uploaded file or an image URL.
+2. A favicon the server fetched and cached (`apple-touch-icon`, then `<link rel=icon>`, then `/favicon.ico`).
+3. Nothing.
+
+Because the server does the fetching, favicons work for hosts on your LAN that
+public favicon services cannot reach.
+
+## Caching
+
+The page, `/core/` and themes are served with `Cache-Control: no-cache` plus
+an ETag. The browser revalidates on every load (a cheap 304), so edits and
+upgrades show up on the next refresh. Paths that never change, `/vendor/<lib>@<version>/`
+and uploaded icons, are cached as immutable. API responses use `no-store`.
+
+## Development
+
+```sh
+go test ./...
+go run ./cmd/acidup            # http://localhost:8080
+scripts/vendor-three.sh        # re-vendor three.js (needs npm)
+go run ./scripts/demo -out _site   # the static demo, for a web server's root
+```
+
+Layout: `cmd/acidup` (entry point), `internal/{config,store,auth,icons,themes,cursors,server}`,
+`web/` (core page and admin), `themes/` (built-in themes), `cursors/` (pointers for any theme), `third_party/`
+(browser libraries, served at `/vendor/`), `seed/`.

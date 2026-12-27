@@ -9,6 +9,7 @@
 //	GET  /api/cursors           available mouse pointers
 //	POST /api/icons             upload an icon (multipart "file") [auth]
 //	GET  /healthz
+//	GET  /favicon.ico           AcidUp's own icon, the same in every theme
 //	GET  /core/…  /vendor/…  /themes/<id>/…  /cursors/<id>/…  /icons/…   static files
 package server
 
@@ -65,6 +66,11 @@ func New(d Deps) (http.Handler, error) {
 	mux.Handle("POST /api/icons", guard(http.HandlerFunc(s.uploadIcon)))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok\n")) })
 
+	// The pages link the icon under /core/; this is for whatever asks for the
+	// well-known address without reading the page.
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		serveFile(w, r, s.Web, "core/favicon.ico", cacheRevalidate, &s.etags, "web/core/favicon.ico")
+	})
 	mux.HandleFunc("GET /core/{path...}", func(w http.ResponseWriter, r *http.Request) {
 		p := "core/" + r.PathValue("path")
 		serveFile(w, r, s.Web, p, cacheRevalidate, &s.etags, "web/"+p)
