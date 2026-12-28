@@ -4,5 +4,6 @@
   "dock": "dock.js",
   "styles": ["dock.css", "theme.css"],
   "colors": ["#a06bff", "#ff74b8"],
+  "cursor": "piano-woman/happy-hour",
   "params": {}
 }

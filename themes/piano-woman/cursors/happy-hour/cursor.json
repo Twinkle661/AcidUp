@@ -1,0 +1,9 @@
+{
+  "name": "Happy Hour",
+  "states": {
+    "default":  { "image": "default.png",  "hotspot": [2, 2],  "frames": 16, "seconds": 2.4 },
+    "link":     { "image": "link.png",     "hotspot": [2, 2],  "frames": 16, "seconds": 1.6 },
+    "grab":     { "image": "grab.png",     "hotspot": [15, 9], "frames": 16, "seconds": 2.4 },
+    "grabbing": { "image": "grabbing.png", "hotspot": [15, 9], "frames": 16, "seconds": 1.6 }
+  }
+}
