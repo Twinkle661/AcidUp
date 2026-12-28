@@ -1,0 +1,121 @@
+/*
+  Piano Woman — structure: the windows' sheet, and the greeting on the display.
+  Sizes here go with dock.js and display.js. The looks are in theme.css.
+*/
+
+.window-bar { display: flex; align-items: center; user-select: none; }
+.window-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.window-roll, .window-close { flex: none; display: grid; place-items: center; }
+.window-list { overflow: hidden auto; overscroll-behavior: contain; }
+.window-list a { display: flex; align-items: center; }
+.window-icon { flex: none; display: grid; place-items: center; overflow: hidden; }
+.window-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.window-frame { position: relative; isolation: isolate; }
+.window.is-rolled .window-list { display: none; }
+
+/* The title stays for screen readers. */
+html:not(.no-dock) .dock-head {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- the greeting ------------------------------------------------------ */
+
+html:not(.no-background) .hero-copy {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 760px;
+  height: 160px;
+  max-width: none;
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  overflow: hidden;
+  opacity: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+html:not(.no-background) :is(.eyebrow, h1) { white-space: nowrap; }
+/* no car, no display: out of the windows' way */
+.no-background .top-info { justify-content: flex-start; }
+.no-background .hero-copy { margin: 0; }
+
+/* ---- floating windows; the condition is also in dock.js ----------------- */
+
+@media (min-width: 641px) and (min-height: 561px) and (orientation: landscape) {
+  /* over the whole page, and only the windows on it take the pointer */
+  html:not(.no-dock) .dock {
+    position: absolute;
+    inset: 0;
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .windows {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: var(--wide);
+    height: 900px;
+    margin-left: calc(var(--wide) / -2);
+    transform: scale(var(--scale));
+    transform-origin: 50% 100%;
+    perspective: 900px;
+    perspective-origin: 56% 320px;
+  }
+
+  .window {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 232px;
+    pointer-events: auto;
+    transform: rotateY(var(--turn));
+    transform-origin: 50% 30%;
+    animation: window-drift 9s ease-in-out var(--phase) infinite alternate;
+  }
+  .window:hover, .window:focus-within { animation-play-state: paused; }
+
+  .window-bar { cursor: var(--cursor-grab, grab); touch-action: none; }
+  .window-bar:active { cursor: var(--cursor-grabbing, grabbing); }
+
+  /* a frame every tenth of a second: a window comes on, it does not fade */
+  .window-frame { translate: calc(var(--jolt) * var(--slip)) 0; animation: window-open .34s steps(4, end) var(--opens) both; }
+  .is-shut { pointer-events: none; }
+  .is-shut .window-frame { animation: window-shut .22s steps(3, end) both; }
+
+  .top-meta { position: fixed; right: clamp(1rem, 1.5vw, 1.8rem); bottom: clamp(.7rem, 1.4vh, 1.2rem); }
+}
+
+@keyframes window-drift { from { translate: 0 -4px; } to { translate: 0 5px; } }
+@keyframes window-open { from { clip-path: inset(48% 0); opacity: .2; } to { clip-path: inset(-40px); opacity: 1; } }
+@keyframes window-shut { from { clip-path: inset(-40px); opacity: 1; } to { clip-path: inset(49% 0); opacity: 0; } }
+
+/* ---- the same windows, side by side ------------------------------------ */
+
+@media (max-width: 640px), (max-height: 560px), (orientation: portrait) {
+  /* The display ends 19% down the picture, which is as tall as the page. */
+  html:not(.no-background) .shell { height: 100dvh; min-height: 0; padding: 0; gap: 0; grid-template-rows: 20dvh minmax(0, 1fr); }
+  html:not(.no-background) .dock { height: auto; min-height: 0; padding: 0 12px; grid-template-rows: minmax(0, 1fr); }
+
+  /* at the bottom, so that the balloon can be seen above them */
+  .windows {
+    align-self: end;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(150px, 30%), 1fr));
+    gap: 12px;
+    max-height: 100%;
+    padding: 2px 10px 18px 2px;
+    overflow: hidden auto;
+  }
+  .window-close, .window-roll, .top-meta { display: none; }
+}

@@ -87,12 +87,15 @@ func (r *Registry) Exists(id string) bool {
 	return ok
 }
 
-// Renamed maps the old id of a built-in theme to its present one, so that saved
-// settings and links from before the change keep working.
+// Renamed maps the old id of a built-in theme to its present one, or a removed
+// theme to its successor, so that saved settings and links from before the change
+// keep working.
 var Renamed = map[string]string{
 	"acid-citrus":  "citrus-press",
-	"acid-vending": "last-call",
+	"acid-vending": "last-orders",
+	"last-call":    "last-orders",
 	"acid-chrome":  "vitriol",
+	"acid-slime":   "piano-woman",
 }
 
 // CurrentID follows Renamed. A theme that really has the old id, such as the

@@ -24,11 +24,11 @@ replaces it. New theme directories show up in `/admin` without a restart.
 
 ```json
 {
-  "name": "Acid Slime",
+  "name": "Piano Woman",
   "background": "background.js",
   "dock": "dock.js",
-  "styles": ["dock.css", "theme.css", "glitch.css"],
-  "colors": ["#05d9e8", "#ff2d95"],
+  "styles": ["dock.css", "theme.css"],
+  "colors": ["#a06bff", "#ff74b8"],
   "params": {}
 }
 ```
@@ -112,7 +112,7 @@ export function mount(dock, { groups, links, params, baseUrl }) {
 | `phoneQuery` | The `MediaQueryList` for the phone page (`max-width: 640px`). |
 | `el` `SVG_NS` `domainFromUrl` `groupLabel` | Small helpers. |
 
-`themes/acid-slime/dock.js` (scrolling rows) is the short example,
+`themes/ph74/dock.js` (drifting rows) is the short example,
 `themes/citrus-press/dock.js` (a vending machine) the long one.
 
 ## Pointers

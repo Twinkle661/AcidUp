@@ -14,5 +14,5 @@ ring-env.webp    the room seen from the ring, equirectangular
 water.webp       tiling: caustics (r), slope (g, b)
 
 The head is a scan of the plaster cast of Michelangelo's David at SMK, the
-National Gallery of Denmark (CC0), the same one Acid Slime loads: see
-../../acid-slime/assets/model/smk55-kas2232-head-of-david.txt
+National Gallery of Denmark (CC0), the same one Piano Woman uses: see
+../../piano-woman/assets/head-of-david.txt

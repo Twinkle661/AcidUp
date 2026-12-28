@@ -1,8 +1,0 @@
-{
-  "name": "Acid Slime",
-  "background": "background.js",
-  "dock": "dock.js",
-  "styles": ["dock.css", "theme.css", "glitch.css"],
-  "colors": ["#05d9e8", "#ff2d95"],
-  "params": {}
-}
