@@ -12,6 +12,14 @@
 .window-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .window-frame { position: relative; isolation: isolate; }
 .window.is-rolled .window-list { display: none; }
+/* torn, it is shown by tear.js as strips; the window itself still takes the pointer */
+.window-strips { display: none; position: absolute; inset: 0; pointer-events: none; }
+.window-strip { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.window-strip[hidden] { display: none; }
+.window-film { position: absolute; inset: 0; }
+.window-frame.is-torn { mask: var(--rows) 0 0 / 100% 280px; mask-clip: no-clip; }
+.is-torn > .window-box, .window-frame.is-torn::before { opacity: 0; }
+.is-torn > .window-strips { display: block; }
 
 /* The title stays for screen readers. */
 html:not(.no-dock) .dock-head {
@@ -89,7 +97,7 @@ html:not(.no-background) :is(.eyebrow, h1) { white-space: nowrap; }
   .window-bar:active { cursor: var(--cursor-grabbing, grabbing); }
 
   /* a frame every tenth of a second: a window comes on, it does not fade */
-  .window-frame { translate: calc(var(--jolt) * var(--slip)) 0; animation: window-open .34s steps(4, end) var(--opens) both; }
+  .window-frame { animation: window-open .34s steps(4, end) var(--opens) both; }
   .is-shut { pointer-events: none; }
   .is-shut .window-frame { animation: window-shut .22s steps(3, end) both; }
 

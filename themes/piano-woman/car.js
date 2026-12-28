@@ -60,7 +60,7 @@ in float vFar;
 out vec4 outColor;
 uniform sampler2D uLight0, uLight1, uLight2, uLight3, uSeen0, uSeen1, uSeen2, uSeen3;
 uniform vec3 uFrom[3];
-uniform bool uBare;
+uniform bool uBare[7];
 uniform float uLoad, uSlack;
 const vec3 SHOT = vec3(${SHOT.join()});
 
@@ -87,10 +87,13 @@ void main() {
   vec2 dx = dFdx(mid.xy), dy = dFdy(mid.xy);
   /* a surface seen edge-on changes depth fast without hiding itself */
   float lean = fwidth(vFar) * (1.5 + uSlack * 1.5);
-  float ok = uBare ? seen(uSeen3, mid, lean) : seen(uSeen0, mid, lean);
+  /* the impostors stand apart on the picture, reflections and all, so a column of it belongs to each part */
+  bool bare = mid.x < .40 ? uBare[1] : mid.x < .53 ? uBare[0] : mid.x < .815 ? uBare[5]
+    : mid.x < .8625 ? uBare[4] : mid.x < .9035 ? uBare[6] : mid.x < .97 ? uBare[3] : uBare[2];
+  float ok = bare ? seen(uSeen3, mid, lean) : seen(uSeen0, mid, lean);
   float okLeft = seen(uSeen1, left, lean), okRight = seen(uSeen2, right, lean);
   if (uSlack < .25) ok = 1.;   /* from where it was taken, the picture is simply right */
-  vec3 c = uBare ? textureGrad(uLight3, mid.xy, dx, dy).rgb : textureGrad(uLight0, mid.xy, dx, dy).rgb;
+  vec3 c = bare ? textureGrad(uLight3, mid.xy, dx, dy).rgb : textureGrad(uLight0, mid.xy, dx, dy).rgb;
   if (ok < .5) {
     vec3 cl = textureLod(uLight1, left.xy, 0.).rgb, cr = textureLod(uLight2, right.xy, 0.).rgb;
     c = okLeft + okRight > 0. ? (cl * okLeft + cr * okRight) / (okLeft + okRight) : mix(min(cl, cr), c, .5);
@@ -155,7 +158,7 @@ export function makeCar(gl, images, meshes) {
     gl.bindTexture(gl.TEXTURE_2D, near.texture);
   }
 
-  /* bare: the impostors are gone, and so is the light they cast */
+  /* bare: for each part of the impostors, whether it is gone, and the light it casts with it */
   return (camera, { load, bare }) => {
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
@@ -165,10 +168,10 @@ export function makeCar(gl, images, meshes) {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(lit.program);
     camera.send(gl, lit.at);
-    gl.uniform1i(lit.at('uBare'), bare ? 1 : 0);
+    gl.uniform1iv(lit.at('uBare'), bare.map(Number));
     gl.uniform1f(lit.at('uLoad'), load);
     gl.uniform1f(lit.at('uSlack'), Math.min(1.6, camera.strayed() * 160));
     drawMesh(gl, lit.at, shell);
-    if (!bare) drawMesh(gl, lit.at, impostors);
+    bare.forEach((gone, part) => { if (!gone) drawMesh(gl, lit.at, impostors, part); });
   };
 }
