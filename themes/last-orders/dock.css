@@ -1,0 +1,137 @@
+/* Last Orders — the machine's screen. paint.js draws this, so only the CSS it knows is used. */
+
+.dock {
+  position: absolute;
+  right: 2.4vw; top: 4vh; bottom: 4vh;
+  width: max(33.4vw, 440px);
+  height: auto; min-height: 0;
+  padding: 3vh 24px 2.6vh;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 118px;
+  gap: 2vh 18px;
+  overflow: visible;
+}
+
+.dock-heading { grid-column: 1 / -1; align-items: end; padding: 0 0 2vh; border-bottom: 2px solid var(--color-text); }
+.dock-title {
+  padding: 8px 14px 9px;
+  background: var(--color-primary);
+  color: var(--ink);
+  font-weight: 400;
+  font-size: clamp(28px, 2.3vw, 44px);
+}
+.stock { font-size: 16px; font-weight: 700; white-space: nowrap; }
+
+/* ---- shelves ---- */
+
+.shelves {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 9px;
+  align-content: start;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.shelves.is-few { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shelves::-webkit-scrollbar, .filters::-webkit-scrollbar { display: none; }
+
+.cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; outline-offset: -2px; }
+.lamp {
+  --lamp: #ffd9a0, #e08a45, #8f3015;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  height: clamp(24px, calc(10.7vh - 35.5px), 88px);
+  border-radius: 3px;
+}
+.is-few .lamp { height: clamp(80px, 19vh, 210px); }
+.is-picked .lamp { --lamp: #fffaf0, #ffe3b4, #f0a052; }
+html:not(.is-glass) .lamp { background: #e2a469; }
+html:not(.is-glass) .is-picked .lamp { background: #ffe3b4; }
+.cell-icon { height: 52%; aspect-ratio: 1; }
+.cell-name {
+  overflow: hidden;
+  color: var(--color-secondary);
+  font-size: clamp(12.5px, .95vw, 17px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-few .cell-name { font-size: 17px; }
+.is-picked .cell-name { color: var(--color-primary); }
+
+/* ---- categories ---- */
+
+.filters {
+  grid-area: 2 / 2;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden auto;
+  mask-image: none;
+  scrollbar-width: none;
+}
+.filter-btn {
+  min-height: 46px;
+  padding: 0 10px;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.filter-btn:hover, .filter-btn:focus-visible { color: var(--color-primary); }
+.filter-btn.is-active { background: var(--color-text); color: var(--ink); }
+
+/* ---- the picked link ---- */
+
+.pick {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) 118px;
+  column-gap: 16px;
+  align-items: center;
+  padding-top: 1.8vh;
+  border-top: 2px solid #8c1d18;
+}
+.pick[hidden] { display: none; }
+.pick-icon { width: 86px; height: 86px; }
+.pick-name { overflow: hidden; font-size: 24px; font-weight: 900; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.pick-host { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.pick-open {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  background: var(--color-primary);
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 900;
+}
+.pick-open:hover { background: #fff; }
+
+/* The plain dock, if dock.js fails. */
+.no-dock .launcher { grid-area: 2 / 1; padding: 0; max-height: none; }
+
+@media (max-width: 640px) {
+  .dock {
+    inset: 38% 0 0;
+    width: 100%; height: auto; max-height: none;
+    padding: 14px 16px 0;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 10px;
+  }
+  .dock-heading { flex-direction: row; align-items: end; padding: 0 0 10px; }
+  .dock-title { font-size: 24px; padding: 6px 10px 7px; }
+  .filters { grid-area: 2 / 1; flex-direction: row; margin: 0; padding: 0; overflow: auto hidden; }
+  .filter-btn { min-height: 40px; font-size: 16px; }
+  .shelves, .shelves.is-few { grid-area: 3 / 1; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 16px; }
+  .no-dock .launcher { grid-area: 3 / 1; }
+  .lamp, .is-few .lamp { height: 58px; }
+  .cell-name, .is-few .cell-name { font-size: 13px; }
+  .pick { display: none; }
+}

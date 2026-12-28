@@ -1,0 +1,10 @@
+{
+  "car": {"lo": [-1.65, -2.4, -0.06], "hi": [1.72, 13.00998, 2.7], "at": 0, "vertices": 34718, "indices": 179778, "normals": false},
+  "impostors": {"lo": [-1.45441, 0.81652, 0.0], "hi": [1.53613, 3.35, 1.75556], "at": 567864, "vertices": 2344, "indices": 12456, "normals": false},
+  "glass": {"lo": [0.66559, 2.33559, 1.06], "hi": [0.89441, 2.56441, 1.26125], "at": 606840, "vertices": 1584, "indices": 9072, "normals": true},
+  "drink": {"lo": [0.68108, 2.35108, 1.1646], "hi": [0.87892, 2.54892, 1.22589], "at": 639240, "vertices": 864, "indices": 4752, "normals": true},
+  "plinth": {"lo": [0.665, 2.335, 1.06], "hi": [0.895, 2.565, 1.105], "at": 656520, "vertices": 72, "indices": 108, "normals": true},
+  "sign": {"lo": [-1.33462, 4.1388, 1.95122], "hi": [0.57638, 4.2612, 2.39888], "at": 657384, "vertices": 13160, "indices": 63072, "normals": true},
+  "impostorFilm": {"lo": [-1.45441, 0.81652, 0.0], "hi": [1.53613, 3.35, 1.75556], "at": 901968, "vertices": 3240, "indices": 17256, "normals": true},
+  "david": {"lo": [-100, -100, -100], "hi": [100, 100, 100], "at": 965640, "vertices": 22996, "indices": 138000, "normals": true}
+}
