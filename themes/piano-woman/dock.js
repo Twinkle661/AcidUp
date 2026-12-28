@@ -124,11 +124,12 @@ export function mount(dock, { groups, links }) {
     if (!floating.matches || down.button || down.target.closest('button')) return;
     down.preventDefault();
     const [x, y] = win.box;
+    const { bar } = win;
     const stop = new AbortController();
     const until = { signal: stop.signal };
-    addEventListener('pointermove', (event) => put(win, x + (event.clientX - down.clientX) / scale, y + (event.clientY - down.clientY) / scale), until);
-    addEventListener('pointerup', () => stop.abort(), until);
-    addEventListener('pointercancel', () => stop.abort(), until);
+    bar.setPointerCapture(down.pointerId);   /* the windows it passes over do not notice */
+    bar.addEventListener('pointermove', (event) => put(win, x + (event.clientX - down.clientX) / scale, y + (event.clientY - down.clientY) / scale), until);
+    bar.addEventListener('lostpointercapture', () => stop.abort(), until);
   }
 
   fit();
