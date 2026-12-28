@@ -23,13 +23,17 @@ const FINE = 4.7;
 const ONE = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 const NO_WASH = [0, 0, 0, 0];
 
+/* How a glitch tears: slices at some heights slide along a wave. The windows follow it: tear.js. */
+export const SLICES = 5;
+export const WAVE = { reach: 0.05, turns: 13, speed: 4, drift: 0.07 };
+
 const KIND = { glass: 0, drink: 1, film: 2, body: 3 };
 
 const VERTEX = `
 in vec3 aPosition, aNormal;
 uniform vec3 uLo, uSpan, uAt;
 uniform mat3 uRot;
-uniform float uMirror, uTime, uGlitch, uSeed;
+uniform float uMirror, uTime, uGlitch, uSeed, uTorn[${SLICES + 1}];
 out vec3 vLocal, vNormal, vWorld, vFacing;
 out float vFar, vHeight;
 ${CAMERA_GLSL}
@@ -37,10 +41,10 @@ void main() {
   vLocal = uLo + aPosition * uSpan;
   vHeight = aPosition.z;
   /* a glitch pushes some slices sideways */
-  float m = vLocal.z / uSpan.z, slice = floor((m + uSeed * .07) * 5.);
-  float torn = step(.58, fract(sin(slice * 91.345 + uSeed * 37.17) * 43758.5453)) * uGlitch;
+  float m = clamp((vLocal.z - uLo.z) / uSpan.z, 0., .9999), drift = uSeed * ${WAVE.drift};
+  float torn = uTorn[int(floor((m + drift) * ${SLICES}.) - floor(drift * ${SLICES}.))] * uGlitch;
   vec3 world = uRot * vLocal + uAt;
-  world.x += torn * sin(m * 13. + uTime * 4. + uSeed) * uSpan.z * length(uRot[2]) * .05;
+  world.x += torn * sin(m * ${WAVE.turns}. + uTime * ${WAVE.speed}. + uSeed) * uSpan.z * length(uRot[2]) * ${WAVE.reach};
   if (uMirror > 0.) world.z = 2. * uMirror - world.z;
   vNormal = normalize(uRot * aNormal);
   vFacing = aNormal;
@@ -49,18 +53,8 @@ void main() {
   gl_Position = toPage(world);
 }`;
 
-const FRAGMENT = `
-in vec3 vLocal, vNormal, vWorld, vFacing;
-in float vFar, vHeight;
-out vec4 outColor;
-uniform vec3 uEye, uHue;
-uniform vec4 uBody, uWash;
-uniform float uTime, uGlitch, uSeed, uFine, uGain, uGhost, uMirror, uPixel;
-uniform bool uSolid;
-uniform int uKind;
-uniform sampler2D uNear;
-const vec3 RIM = vec3(.80, 1., 1.);
-
+/* Needs uTime and uSeed. Also what the windows turn into: tear.js. */
+export const FILM_GLSL = `
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p), u = f * f * (3. - 2. * f);
@@ -93,7 +87,21 @@ vec4 film(vec3 q, float rim, float glitch, float m) {
   vec3 cyan = vec3(col.g * .45, col.b + .18, col.r + .05), pink = vec3(col.b + .22, col.r * .55, col.g + .1);
   col = mix(col, mix(cyan, pink, step(.5, hash(vec2(slice, uSeed)))), torn * .28) + torn * vec3(.12, .03, .18);
   return vec4(col, clamp(alpha * (1.25 + torn * .16 + glitch * .08), .35, .98));
-}
+}`;
+
+const FRAGMENT = `
+in vec3 vLocal, vNormal, vWorld, vFacing;
+in float vFar, vHeight;
+out vec4 outColor;
+uniform vec3 uEye, uHue;
+uniform vec4 uBody, uWash;
+uniform float uTime, uGlitch, uSeed, uFine, uGain, uGhost, uMirror, uPixel;
+uniform bool uSolid;
+uniform int uKind;
+uniform sampler2D uNear;
+const vec3 RIM = vec3(.80, 1., 1.);
+
+${FILM_GLSL}
 
 void main() {
   float dim = 1.;
@@ -158,7 +166,7 @@ export function makeHolograms(gl, meshes) {
   const davidAt = landing(davidRot, [...DAVID.foot, 0], DAVID.at);
   davidAt[2] = DAVID.at[2] + DAVID.tall * 0.497;
 
-  function put(mesh, kind, { rot = ONE, move = [0, 0, 0], mirror = 0, fine, gain = 1, ghost = 1, solid = false, glitch = 0, body = BODY, wash = NO_WASH }) {
+  function put(mesh, kind, { rot = ONE, move = [0, 0, 0], mirror = 0, fine, gain = 1, ghost = 1, solid = false, glitch, still = false, part, body = BODY, wash = NO_WASH }) {
     gl.uniform1i(at('uKind'), kind);
     gl.uniformMatrix3fv(at('uRot'), false, rot);
     gl.uniform3fv(at('uAt'), move);
@@ -167,10 +175,12 @@ export function makeHolograms(gl, meshes) {
     gl.uniform1f(at('uGain'), gain);
     gl.uniform1f(at('uGhost'), ghost);
     gl.uniform1i(at('uSolid'), solid ? 1 : 0);
-    gl.uniform1f(at('uGlitch'), glitch);
+    gl.uniform1f(at('uGlitch'), still ? 0 : glitch.level);
+    gl.uniform1f(at('uSeed'), glitch.seed * 5.3);
+    gl.uniform1fv(at('uTorn'), glitch.torn);
     gl.uniform4fv(at('uBody'), body);
     gl.uniform4fv(at('uWash'), wash);
-    drawMesh(gl, at, mesh);
+    drawMesh(gl, at, mesh, part);
   }
 
   /* A dark body first, so the lines read against the sun. Then the film: the front of it, or every layer, back included. */
@@ -188,32 +198,32 @@ export function makeHolograms(gl, meshes) {
     gl.disable(gl.DEPTH_TEST);
   }
 
-  /* david: 0 the drink, 1 David, between while they change. bare: the impostors have dropped their act. */
-  return (camera, { time, load, pixel, glitch, bare, david, tint }) => {
+  /* david: 0 the drink, 1 David, between while they change. sign, parts, counter: the glitches of the sign, of each part of the impostors, and of what stands on the counter. */
+  return (camera, { time, load, pixel, sign, parts, counter, david, tint }) => {
     const gain = Math.max(0, Math.min(1, (load - 0.55) * 4));
     if (!gain) return;
     const perMetre = camera.pixelsPerMetre();
     const fineAt = (y) => perMetre / (y - camera.eye[1]) / FINE;
-    const ghost = bare ? 0.55 + 0.45 * Math.sin(time * 47) ** 2 : 1;
 
     gl.useProgram(program);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
     camera.send(gl, at);
     gl.uniform1f(at('uTime'), time);
-    gl.uniform1f(at('uSeed'), glitch.seed * 5.3);
     gl.uniform1f(at('uPixel'), pixel);
     gl.uniform3fv(at('uHue'), tint);
 
     const buzz = 0.95 + 0.05 * Math.sin(time * 31) * Math.sin(time * 7.3);
-    solidify(meshes.sign, { rot: signRot, move: signAt, fine: fineAt(SIGN.at[1]) * SIGN.size[2], gain: gain * buzz, glitch: glitch.level, body: SIGN.body, wash: SIGN.wash }, true);
+    solidify(meshes.sign, { rot: signRot, move: signAt, fine: fineAt(SIGN.at[1]) * SIGN.size[2], gain: gain * buzz, glitch: sign, body: SIGN.body, wash: SIGN.wash }, true);
 
-    const impostor = { fine: fineAt(IMPOSTORS_AT), glitch: glitch.level, body: BODY_THIN };
-    if (bare) solidify(meshes.impostorFilm, { ...impostor, gain, ghost });
-    else put(meshes.impostorFilm, KIND.film, { ...impostor, gain: gain * 0.07, glitch: 0 });
+    parts.forEach((glitch, part) => {
+      const impostor = { part, glitch, fine: fineAt(IMPOSTORS_AT), body: BODY_THIN };
+      if (glitch.bare) solidify(meshes.impostorFilm, { ...impostor, gain, ghost: glitch.ghost });
+      else put(meshes.impostorFilm, KIND.film, { ...impostor, gain: gain * 0.07, still: true });
+    });
 
     if (david > 0.01) {
-      const look = { gain, ghost: david * ghost, glitch: glitch.level, solid: true, body: bare ? BODY_THIN : BODY };
+      const look = { gain, ghost: david * counter.ghost, glitch: counter, solid: true, body: counter.bare ? BODY_THIN : BODY };
       const foot = { ...look, fine: fineAt(DAVID.at[1]) };
       const bust = { ...look, rot: davidRot, move: davidAt, fine: Math.max(0.16, perMetre / (DAVID.at[1] - camera.eye[1]) * DAVID.tall / 943) };
       put(meshes.david, KIND.film, { ...bust, mirror: COUNTER.top });
@@ -222,7 +232,7 @@ export function makeHolograms(gl, meshes) {
       solidify(meshes.david, bust);
     }
     if (david < 0.99) {
-      const look = { gain, ghost: (1 - david) * ghost, glitch: glitch.level, fine: perMetre / FINE };
+      const look = { gain, ghost: (1 - david) * counter.ghost, glitch: counter, fine: perMetre / FINE };
       for (const mirror of [COUNTER.top, 0]) {
         put(meshes.drink, KIND.drink, { ...look, mirror });
         put(meshes.glass, KIND.glass, { ...look, mirror });

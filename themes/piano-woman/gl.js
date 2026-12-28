@@ -21,8 +21,9 @@ export function makeProgram(gl, vertex, fragment, attributes = ['aPosition', 'aN
 /*
   meshes.json says where each mesh starts in meshes.bin: positions (three uint16,
   0..1 between lo and hi), indices (uint16), then normals (three int8), if any.
+  parts: where each part starts among the indices, and where the last one ends.
 */
-export function makeMesh(gl, buffer, { lo, hi, at, vertices, indices, normals }) {
+export function makeMesh(gl, buffer, { lo, hi, at, vertices, indices, normals, parts }) {
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   const attribute = (slot, data, type) => {
@@ -37,15 +38,16 @@ export function makeMesh(gl, buffer, { lo, hi, at, vertices, indices, normals })
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(buffer, order, indices), gl.STATIC_DRAW);
   gl.bindVertexArray(null);
-  return { vao, lo, span: hi.map((v, i) => v - lo[i]), indices };
+  return { vao, lo, span: hi.map((v, i) => v - lo[i]), indices, parts };
 }
 
-/* Needs a program with uLo and uSpan. */
-export function drawMesh(gl, at, mesh) {
+/* Needs a program with uLo and uSpan. part: one of the mesh's parts; without it, all of it. */
+export function drawMesh(gl, at, mesh, part) {
+  const [from, to] = part === undefined ? [0, mesh.indices] : mesh.parts.slice(part, part + 2);
   gl.bindVertexArray(mesh.vao);
   gl.uniform3fv(at('uLo'), mesh.lo);
   gl.uniform3fv(at('uSpan'), mesh.span);
-  gl.drawElements(gl.TRIANGLES, mesh.indices, gl.UNSIGNED_SHORT, 0);
+  gl.drawElements(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2);
 }
 
 /* The pictures are light the shaders do sums with: no colour management. */

@@ -22,6 +22,8 @@ const GOOD_ENOUGH = 0.24;
 const TOO_COVERED = 0.55;
 const AWAY = 5200;          /* ms a closed window stays away */
 const HUES = 6;
+const OPENS = 2.3;          /* seconds until the first window pops up */
+const APART = 0.32;         /* and from one to the next */
 
 /* Room for windows that float. Also in dock.css. */
 const floating = matchMedia('(min-width: 641px) and (min-height: 561px) and (orientation: landscape)');
@@ -133,12 +135,18 @@ export function mount(dock, { groups, links }) {
   }
 
   fit();
+  /* One pops up after another, in no particular order. */
+  const turns = windows.map((_, n) => n).sort(() => Math.random() - 0.5);
   windows.forEach((win, n) => {
     const { node, bar, roll, close } = win;
-    node.style.setProperty('--slip', `${(n % 2 ? -1 : 1) * (6 + Math.random() * 7)}px`);
-    node.style.setProperty('--opens', `${2.9 + Math.random() * 1.1}s`);
+    node.style.setProperty('--opens', `${OPENS + turns[n] * APART + Math.random() * 0.12}s`);
     node.style.setProperty('--phase', `${-Math.random() * 9}s`);
     place(win);
+    /* tear.js counts from here */
+    node.addEventListener('animationstart', (event) => {
+      if (event.animationName === 'window-open') node.dataset.opened = performance.now();
+    });
+    if (!floating.matches) node.dataset.opened = performance.now();   /* side by side, they are just there */
     node.addEventListener('pointerenter', () => lift(win));
     node.addEventListener('focusin', () => lift(win));
     bar.addEventListener('pointerdown', (event) => drag(win, event));

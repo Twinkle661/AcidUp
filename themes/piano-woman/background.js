@@ -2,8 +2,9 @@
   Piano Woman — background: the bar car of a train that never arrives
   ---------------------------------------------------------------------------
   car.js is what is real, scenery.js what is outside, holograms.js what only
-  looks real, and glitch.js decides when it stops looking real. The camera is a
-  head that turns toward the pointer. A click on the scene calls a big glitch.
+  looks real, and glitch.js decides when it stops looking real; tear.js does the
+  same to the dock's windows. The camera is a head that turns toward the pointer.
+  A click on the scene calls a big glitch, of everything in turn.
 */
 
 import { makeCamera } from './camera.js';
@@ -13,11 +14,17 @@ import { makeMesh } from './gl.js';
 import { makeGlitch } from './glitch.js';
 import { makeHolograms } from './holograms.js';
 import { makeScenery } from './scenery.js';
+import { makeTear } from './tear.js';
 
 const MAX_FPS = 40;        /* the windows of the dock share the page */
 const MAX_DPR = 1.5;
 const OPENING = 3.2;       /* seconds for the lights to come on */
-const FIRST_GLITCH = 6;
+/* Seconds until the first glitch, and of calm between two; from and to. */
+const SIGN_GLITCH = { first: [9, 13], rest: [9, 18] };
+const COUNTER_GLITCH = { first: [5, 7], rest: [7, 13] };       /* David, or the drink he takes turns with */
+const GROUP_GLITCH = { first: [6, 13], rest: [8, 16] };
+const LONER_GLITCH = { first: [10, 20], rest: [12, 24] };
+const SPREAD = 1.8;        /* after a click, all of them follow within so many seconds */
 const STILL_AT = 3;        /* the moment shown with reduced motion */
 const CHANGE = 0.55;       /* seconds for the glass to become David */
 const DRINK = [1, 0.72, 0.06];
@@ -31,6 +38,18 @@ async function load(baseUrl, file, as) {
   return res[as]();
 }
 
+/* Drawn anew on every visit: one or two of the impostors keep to themselves, the rest fall into two groups. */
+function dealGlitches(count) {
+  const groups = [makeGlitch(GROUP_GLITCH), makeGlitch(GROUP_GLITCH)];
+  const loners = Array.from({ length: Math.random() < 0.5 ? 1 : 2 }, () => makeGlitch(LONER_GLITCH));
+  const hands = Array.from({ length: count }, (_, n) => loners[n] ?? groups[n % 2]);
+  for (let i = count - 1; i > 0; i--) {
+    const other = Math.floor(Math.random() * (i + 1));
+    [hands[i], hands[other]] = [hands[other], hands[i]];
+  }
+  return hands;
+}
+
 export async function mount(canvas, { baseUrl }) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
   if (!gl) throw new Error('WebGL2 is unavailable');
@@ -40,18 +59,24 @@ export async function mount(canvas, { baseUrl }) {
   const drawCar = makeCar(gl, light, meshes);
   const drawScenery = makeScenery(gl);
   const drawHolograms = makeHolograms(gl, meshes);
+  const tearWindows = makeTear(gl, Math.min(devicePixelRatio || 1, MAX_DPR));
 
   const camera = makeCamera();
-  const glitch = makeGlitch(FIRST_GLITCH);
+  const sign = makeGlitch(SIGN_GLITCH);
+  const counter = makeGlitch(COUNTER_GLITCH);
+  const parts = dealGlitches(meshes.impostors.parts.length - 1);
+  const glitches = [...new Set([sign, counter, ...parts])];
   const placeDisplay = makeDisplay(document.querySelector('.hero-copy'));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   let time = 0;
   let isDavid = false;
   let changedAt = -Infinity;
-  glitch.onSwap = () => { isDavid = !isDavid; changedAt = time; };
+  counter.onHard = () => { isDavid = !isDavid; changedAt = time; };
   addEventListener('click', (event) => {
-    if (!calm.matches && !event.target.closest('a, button, .window')) glitch.kick(time);
+    if (calm.matches || event.target.closest('a, button, .window')) return;
+    for (const glitch of glitches) glitch.strike(time + (glitch === counter ? 0 : Math.random() * SPREAD));
+    tearWindows.strike(time);
   });
 
   let wanted = DRINK;
@@ -73,15 +98,18 @@ export async function mount(canvas, { baseUrl }) {
     }
     camera.resize(width, height);
     camera.follow(calm.matches);
-    if (!calm.matches) glitch.tick(time);
+    for (const glitch of glitches) {
+      if (calm.matches) glitch.stop();
+      else glitch.tick(time);
+    }
     tint.forEach((v, i) => { tint[i] = v + (wanted[i] - v) * 0.12; });
 
     const lights = calm.matches ? 1 : Math.min(1, Math.max(0, (time - 0.15) / OPENING));
     const change = Math.min(1, (time - changedAt) / CHANGE);
-    const bare = !calm.matches && glitch.level > 0.1;
-    drawCar(camera, { load: lights, bare });
+    tearWindows(camera, { time, pixel: dpr, tall: meshes.impostorFilm.span[2], still: calm.matches });
+    drawCar(camera, { load: lights, bare: parts.map((glitch) => glitch.bare) });
     drawScenery(camera, { time, load: lights });
-    drawHolograms(camera, { time, load: lights, pixel: dpr, glitch, bare, david: isDavid ? change : 1 - change, tint });
+    drawHolograms(camera, { time, load: lights, pixel: dpr, sign, parts, counter, david: isDavid ? change : 1 - change, tint });
     placeDisplay(camera, lights, dpr);
   }
 
