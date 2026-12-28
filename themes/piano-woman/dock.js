@@ -2,9 +2,10 @@
   Piano Woman — dock: pop-up windows
   ---------------------------------------------------------------------------
   One window per group, open at once, in the lower part of the page and in the
-  perspective of the car. Each opens on a random spot and may cover part of
-  another. Pointing at one lifts it; its title bar drags it anywhere; closed, it
-  comes back somewhere else. Long lists scroll inside.
+  perspective of the car. Half of them are there when the page opens, the rest
+  pop up right after. Each opens on a random spot and may cover part of another.
+  Pointing at one lifts it; its title bar drags it anywhere; closed, it comes
+  back somewhere else. Long lists scroll inside.
 
   Phones and upright screens get the same windows side by side, standing still.
 */
@@ -22,8 +23,9 @@ const GOOD_ENOUGH = 0.24;
 const TOO_COVERED = 0.55;
 const AWAY = 5200;          /* ms a closed window stays away */
 const HUES = 6;
-const OPENS = 2.3;          /* seconds until the first window pops up */
-const APART = 0.32;         /* and from one to the next */
+const OPENS = 0.4;          /* seconds until the first of the other half pops up */
+const APART = 0.32;         /* and from one to the next, */
+const LATEST = 1.5;         /* or less, so that the last one starts by then */
 
 /* Room for windows that float. Also in dock.css. */
 const floating = matchMedia('(min-width: 641px) and (min-height: 561px) and (orientation: landscape)');
@@ -135,11 +137,13 @@ export function mount(dock, { groups, links }) {
   }
 
   fit();
-  /* One pops up after another, in no particular order. */
-  const turns = windows.map((_, n) => n).sort(() => Math.random() - 0.5);
-  windows.forEach((win, n) => {
+  /* In no particular order, but each later one lands on top. */
+  const ready = Math.ceil(windows.length / 2);
+  const apart = Math.min(APART, (LATEST - OPENS) / Math.max(1, windows.length - ready - 1));
+  const order = windows.map((win) => [Math.random(), win]).sort(([a], [b]) => a - b).map(([, win]) => win);
+  order.forEach((win, n) => {
     const { node, bar, roll, close } = win;
-    node.style.setProperty('--opens', `${OPENS + turns[n] * APART + Math.random() * 0.12}s`);
+    node.style.setProperty('--opens', n < ready ? '-1s' : `${OPENS + (n - ready) * apart}s`);
     node.style.setProperty('--phase', `${-Math.random() * 9}s`);
     place(win);
     /* tear.js counts from here */

@@ -18,7 +18,6 @@ import { makeTear } from './tear.js';
 
 const MAX_FPS = 40;        /* the windows of the dock share the page */
 const MAX_DPR = 1.5;
-const OPENING = 3.2;       /* seconds for the lights to come on */
 /* Seconds until the first glitch, and of calm between two; from and to. */
 const SIGN_GLITCH = { first: [9, 13], rest: [9, 18] };
 const COUNTER_GLITCH = { first: [5, 7], rest: [7, 13] };       /* David, or the drink he takes turns with */
@@ -104,13 +103,12 @@ export async function mount(canvas, { baseUrl }) {
     }
     tint.forEach((v, i) => { tint[i] = v + (wanted[i] - v) * 0.12; });
 
-    const lights = calm.matches ? 1 : Math.min(1, Math.max(0, (time - 0.15) / OPENING));
     const change = Math.min(1, (time - changedAt) / CHANGE);
     tearWindows(camera, { time, pixel: dpr, tall: meshes.impostorFilm.span[2], still: calm.matches });
-    drawCar(camera, { load: lights, bare: parts.map((glitch) => glitch.bare) });
-    drawScenery(camera, { time, load: lights });
-    drawHolograms(camera, { time, load: lights, pixel: dpr, sign, parts, counter, david: isDavid ? change : 1 - change, tint });
-    placeDisplay(camera, lights, dpr);
+    drawCar(camera, { bare: parts.map((glitch) => glitch.bare) });
+    drawScenery(camera, { time });
+    drawHolograms(camera, { time, pixel: dpr, sign, parts, counter, david: isDavid ? change : 1 - change, tint });
+    placeDisplay(camera, dpr);
   }
 
   let frame = 0;
