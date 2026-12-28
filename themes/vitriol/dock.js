@@ -15,6 +15,9 @@ import { mercury, STAGE } from './mercury.js';
 const { hole: HOLE, chain: CHAIN } = STAGE;
 const LINK_X = 240;
 const LINK_STEP = 38;
+const FIELD = { x: 164, y: 424, r: 268 };   /* names are cut short at its rim, well into the fade in dock.css */
+const SLACK = 18;             /* a name this little too long just fades: "…" would cost more letters than it saves */
+const LEGIBLE = 50;           /* room a name needs to be worth pointing at */
 const FIRST = 41;             /* from the hook to the nearest link */
 const ROW = 56;               /* between groups; less when there are many */
 const NAME = { rest: 42, metal: 49, widest: 172, smallest: 0.62 };
@@ -67,7 +70,7 @@ function buildEclipse(dock, { groups, links }) {
   /* Each panel follows its tab, so the keyboard goes from a group to its links. */
   const stage = el('div', { class: 'eclipse' }, legend(dock.querySelector('.dock-title').textContent),
     el('div', { role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': 'Link categories' },
-      ...names.flatMap((_, i) => [buttons[i], el('div', { role: 'tabpanel', id: `links-${i}`, 'aria-labelledby': `group-${i}` }, ...anchors[i])])));
+      ...names.flatMap((_, i) => [buttons[i], el('div', { class: 'links', role: 'tabpanel', id: `links-${i}`, 'aria-labelledby': `group-${i}` }, ...anchors[i])])));
   dock.append(stage);
 
   let widths = [], sizes = [];
@@ -76,19 +79,27 @@ function buildEclipse(dock, { groups, links }) {
   let clock = 0, apex = null, waiting = null, pointer = null, pulledAt = -9;
   const swell = anchors.map((list) => list.map(() => 0));
 
-  /* How many links must go above the hook so that every word stays on the disc. */
-  const room = (y, width) => edge(y) - 9 - (LINK_X + width);
+  /* From where links start to the rim of their field, at height y. */
+  const room = (y) => { const q = FIELD.r ** 2 - (y - FIELD.y) ** 2; return q > 0 ? FIELD.x + Math.sqrt(q) - LINK_X : -999; };
+
+  /* How many links must go above the hook to lose the least of their names. */
   function arrange(i) {
-    let best = { misfits: Infinity, place: 0 };
+    let best = { lost: Infinity };
     for (let place = 0; place <= anchors[i].length; place++) {
-      const misfits = widths[i].filter((width, k) => room(home(i) + drop(k - place), width) < 8).length;
-      if (misfits < best.misfits) best = { misfits, place };
+      let lost = 0, full = false;
+      widths[i].forEach((width, k) => {
+        const space = room(home(i) + drop(k - place));
+        const gone = space < Math.min(width, LEGIBLE);
+        full ||= gone;
+        lost += gone ? 10 : Math.max(0, 1 - space / width);
+      });
+      if (lost < best.lost - 1e-6) best = { lost, place, full };
     }
-    return { place: best.place, full: best.misfits > 0 };
+    return best;
   }
 
   function measure() {
-    widths = anchors.map((list) => list.map((a) => a.offsetWidth));
+    widths = anchors.map((list) => list.map((a) => { a.style.maxWidth = ''; return a.offsetWidth; }));
     const widest = NAME.widest * NAME.rest / NAME.metal;
     sizes = buttons.map((button, i) => {
       let text = button.textContent = groupLabel(names[i]);
@@ -233,14 +244,16 @@ function buildEclipse(dock, { groups, links }) {
       const fall = q <= 0 ? 0 : 1 + 2.1 * (q - 1) ** 3 + 1.1 * (q - 1) ** 2;   /* a little past its place, and back */
       const offset = drop(place) * fall;
       const y = a.y = state.hook + offset;
-      const alpha = smooth(0.35, 0.95, q) * smooth(18, 40, Math.abs(offset)) * smooth(-16, 6, room(y, widths[i][k]));
+      const alpha = smooth(0.35, 0.95, q) * smooth(18, 40, Math.abs(offset)) * smooth(10, LEGIBLE, room(y));
       const hot = k === state.hot && state.shown === state.chosen;
       a.style.transform = `translate(${LINK_X}px, ${y - 20}px)`;
       a.style.opacity = alpha;
-      a.classList.toggle('is-out', alpha > 0.5);
+      const space = Math.max(LEGIBLE, room(state.hook + drop(place)));
+      a.style.maxWidth = space + SLACK < widths[i][k] ? `${Math.floor(space)}px` : '';
+      a.classList.toggle('is-out', alpha > 0.5 && room(y) >= Math.min(widths[i][k], LEGIBLE));
       a.classList.toggle('is-hot', hot);
       swell[i][k] += ((hot ? 1 : 0) - swell[i][k]) * (calm.matches ? 1 : Math.min(1, dt * 12));
-      const radius = (3.2 + 3.4 * alpha + 4.4 * swell[i][k]) * Math.min(1, q * 2) * smooth(112, 150, y) * smooth(740, 700, y);
+      const radius = (3.2 + 3.4 * alpha + 4.4 * swell[i][k]) * Math.min(1, q * 2) * smooth(168, 206, y) * smooth(680, 642, y);
       if (q > 0.02) { down = Math.max(down, offset); up = Math.min(up, offset); }
       if (radius > 0.4) beads.push(y, radius);
     }));

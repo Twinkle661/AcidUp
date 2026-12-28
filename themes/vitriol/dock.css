@@ -46,5 +46,12 @@
   .bead-link { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
   .group { height: 48px; line-height: 48px; }
   .bead-link { max-width: 204px; height: 40px; line-height: 40px; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; }
+  /* Names fade towards the ring, and end in "…" well into the fade (FIELD in dock.js). */
+  .links {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask-image: radial-gradient(circle at 164px 424px, #000 212px, rgb(0 0 0 / .92) 230px, rgb(0 0 0 / .62) 254px, rgb(0 0 0 / .24) 276px, transparent 292px);
+  }
   .bead-link.is-out { pointer-events: auto; }
 }
