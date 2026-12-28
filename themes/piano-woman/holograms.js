@@ -199,9 +199,7 @@ export function makeHolograms(gl, meshes) {
   }
 
   /* david: 0 the drink, 1 David, between while they change. sign, parts, counter: the glitches of the sign, of each part of the impostors, and of what stands on the counter. */
-  return (camera, { time, load, pixel, sign, parts, counter, david, tint }) => {
-    const gain = Math.max(0, Math.min(1, (load - 0.55) * 4));
-    if (!gain) return;
+  return (camera, { time, pixel, sign, parts, counter, david, tint }) => {
     const perMetre = camera.pixelsPerMetre();
     const fineAt = (y) => perMetre / (y - camera.eye[1]) / FINE;
 
@@ -214,16 +212,16 @@ export function makeHolograms(gl, meshes) {
     gl.uniform3fv(at('uHue'), tint);
 
     const buzz = 0.95 + 0.05 * Math.sin(time * 31) * Math.sin(time * 7.3);
-    solidify(meshes.sign, { rot: signRot, move: signAt, fine: fineAt(SIGN.at[1]) * SIGN.size[2], gain: gain * buzz, glitch: sign, body: SIGN.body, wash: SIGN.wash }, true);
+    solidify(meshes.sign, { rot: signRot, move: signAt, fine: fineAt(SIGN.at[1]) * SIGN.size[2], gain: buzz, glitch: sign, body: SIGN.body, wash: SIGN.wash }, true);
 
     parts.forEach((glitch, part) => {
       const impostor = { part, glitch, fine: fineAt(IMPOSTORS_AT), body: BODY_THIN };
-      if (glitch.bare) solidify(meshes.impostorFilm, { ...impostor, gain, ghost: glitch.ghost });
-      else put(meshes.impostorFilm, KIND.film, { ...impostor, gain: gain * 0.07, still: true });
+      if (glitch.bare) solidify(meshes.impostorFilm, { ...impostor, ghost: glitch.ghost });
+      else put(meshes.impostorFilm, KIND.film, { ...impostor, gain: 0.07, still: true });
     });
 
     if (david > 0.01) {
-      const look = { gain, ghost: david * counter.ghost, glitch: counter, solid: true, body: counter.bare ? BODY_THIN : BODY };
+      const look = { ghost: david * counter.ghost, glitch: counter, solid: true, body: counter.bare ? BODY_THIN : BODY };
       const foot = { ...look, fine: fineAt(DAVID.at[1]) };
       const bust = { ...look, rot: davidRot, move: davidAt, fine: Math.max(0.16, perMetre / (DAVID.at[1] - camera.eye[1]) * DAVID.tall / 943) };
       put(meshes.david, KIND.film, { ...bust, mirror: COUNTER.top });
@@ -232,7 +230,7 @@ export function makeHolograms(gl, meshes) {
       solidify(meshes.david, bust);
     }
     if (david < 0.99) {
-      const look = { gain, ghost: (1 - david) * counter.ghost, glitch: counter, fine: perMetre / FINE };
+      const look = { ghost: (1 - david) * counter.ghost, glitch: counter, fine: perMetre / FINE };
       for (const mirror of [COUNTER.top, 0]) {
         put(meshes.drink, KIND.drink, { ...look, mirror });
         put(meshes.glass, KIND.glass, { ...look, mirror });

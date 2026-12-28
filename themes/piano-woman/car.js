@@ -61,7 +61,7 @@ out vec4 outColor;
 uniform sampler2D uLight0, uLight1, uLight2, uLight3, uSeen0, uSeen1, uSeen2, uSeen3;
 uniform vec3 uFrom[3];
 uniform bool uBare[7];
-uniform float uLoad, uSlack;
+uniform float uSlack;
 const vec3 SHOT = vec3(${SHOT.join()});
 
 float metres(float depth) { return .3 / max(1e-5, 1. - depth); }
@@ -98,8 +98,7 @@ void main() {
     vec3 cl = textureLod(uLight1, left.xy, 0.).rgb, cr = textureLod(uLight2, right.xy, 0.).rgb;
     c = okLeft + okRight > 0. ? (cl * okLeft + cr * okRight) / (okLeft + okRight) : mix(min(cl, cr), c, .5);
   }
-  /* when the page opens, the lights come on down the car */
-  c = c * c * smoothstep(0., .22, uLoad * 1.5 - log(max(vFar, .7) / .7) / 3.535) * 1.10;
+  c = c * c * 1.10;
   c = mix(c, .72 + .28 * (1. - exp(-(c - .72) * 3.)), step(.72, c));
   outColor = vec4(sqrt(c), 1.);
 }`;
@@ -159,7 +158,7 @@ export function makeCar(gl, images, meshes) {
   }
 
   /* bare: for each part of the impostors, whether it is gone, and the light it casts with it */
-  return (camera, { load, bare }) => {
+  return (camera, { bare }) => {
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
@@ -169,7 +168,6 @@ export function makeCar(gl, images, meshes) {
     gl.useProgram(lit.program);
     camera.send(gl, lit.at);
     gl.uniform1iv(lit.at('uBare'), bare.map(Number));
-    gl.uniform1f(lit.at('uLoad'), load);
     gl.uniform1f(lit.at('uSlack'), Math.min(1.6, camera.strayed() * 160));
     drawMesh(gl, lit.at, shell);
     bare.forEach((gone, part) => { if (!gone) drawMesh(gl, lit.at, impostors, part); });

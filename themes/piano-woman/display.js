@@ -39,9 +39,9 @@ export function makeDisplay(copy) {
   refit();
   document.fonts?.ready.then(refit);
 
-  return (camera, load, dpr) => {
+  return (camera, dpr) => {
     const transform = onto(SIZE, CORNERS.map((point) => camera.project(point).map((v) => v / dpr)));
     if (transform !== shown) copy.style.transform = shown = transform;
-    copy.style.opacity = Math.min(1, load * 4);
+    copy.style.opacity = 1;   /* hidden until it hangs in its place */
   };
 }

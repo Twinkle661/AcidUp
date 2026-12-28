@@ -21,7 +21,7 @@ void main() {
 
 const FRAGMENT = `
 out vec4 outColor;
-uniform float uTime, uRun, uLoad;
+uniform float uTime, uRun;
 uniform sampler2D uPalm;
 ${CAMERA_GLSL}
 
@@ -145,7 +145,7 @@ vec3 outside(vec3 o, vec3 d) {
 }
 
 void main() {
-  vec3 c = outside(uEye, lookThrough(gl_FragCoord.xy)) * smoothstep(0., .25, uLoad) * 1.10;
+  vec3 c = outside(uEye, lookThrough(gl_FragCoord.xy)) * 1.10;
   c = mix(c, .72 + .28 * (1. - exp(-(c - .72) * 3.)), step(.72, c));
   outColor = vec4(sqrt(c) + (hash(gl_FragCoord.xy + fract(uTime)) - .5) * .014, 1.);
 }`;
@@ -203,7 +203,7 @@ export function makeScenery(gl) {
   gl.useProgram(program);
   gl.uniform1i(at('uPalm'), PALM_UNIT);
 
-  return (camera, { time, load }) => {
+  return (camera, { time }) => {
     gl.useProgram(program);
     gl.bindVertexArray(empty);
     gl.disable(gl.BLEND);
@@ -212,7 +212,6 @@ export function makeScenery(gl) {
     camera.send(gl, at);
     gl.uniform1f(at('uTime'), time);
     gl.uniform1f(at('uRun'), time * SPEED % LOOP);
-    gl.uniform1f(at('uLoad'), load);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
