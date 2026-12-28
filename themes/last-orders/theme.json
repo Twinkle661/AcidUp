@@ -4,5 +4,6 @@
   "dock": "dock.js",
   "styles": ["dock.css", "theme.css"],
   "colors": ["#ff4338", "#ffe0b4"],
+  "cursor": "last-orders/insert-coin",
   "params": {}
 }

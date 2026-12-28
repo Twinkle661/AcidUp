@@ -1,0 +1,9 @@
+{
+  "name": "Half Under",
+  "states": {
+    "default":  { "image": "default.png",  "hotspot": [3, 3], "frames": 24, "seconds": 3.2 },
+    "link":     { "image": "link.png",     "hotspot": [3, 3], "frames": 24, "seconds": 1.9 },
+    "grab":     { "image": "grab.png",     "hotspot": [16, 16], "frames": 24, "seconds": 2.8 },
+    "grabbing": { "image": "grabbing.png", "hotspot": [16, 16], "frames": 24, "seconds": 2.4 }
+  }
+}

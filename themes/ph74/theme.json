@@ -4,5 +4,6 @@
   "dock": "dock.js",
   "styles": ["dock.css", "theme.css"],
   "colors": ["#3f8f93", "#ff6f69"],
+  "cursor": "ph74/half-under",
   "params": {}
 }

@@ -59,10 +59,10 @@ drink on the conveyor belt.
 
 [![Citrus Press: printed citrus slices on yellow, above a vending machine with a bottle for each link](docs/citrus-press.webp)](https://twinkle661.github.io/AcidUp/?preview=citrus-press)
 
-Three animated mouse pointers come along too: **Liquid Chrome**, for any theme,
-**Citrus Slice**, which belongs to Citrus Press, and **Happy Hour**, which belongs to
-Piano Woman: an old desktop arrow whose hourglass is a cocktail. Your own pointer
-stays until you pick one.
+Every theme brings an animated mouse pointer of its own: a slice of citrus, a
+desktop arrow whose hourglass is a cocktail, a marble arrow that sinks into the pool
+on links, a coin that spins until you catch it, a ring in eclipse. **Liquid Chrome**
+goes with any of them. Your own pointer stays until you pick one.
 
 > Vitriol, Last Orders, Piano Woman and pH 7.4 ask the most of a graphics card.
 

@@ -1,0 +1,9 @@
+{
+  "name": "Insert Coin",
+  "states": {
+    "default":  { "image": "default.png",  "hotspot": [2, 2], "frames": 24, "seconds": 2.4 },
+    "link":     { "image": "link.png",     "hotspot": [2, 2], "frames": 24, "seconds": 1.2 },
+    "grab":     { "image": "grab.png",     "hotspot": [16, 16], "frames": 24, "seconds": 1.6 },
+    "grabbing": { "image": "grabbing.png", "hotspot": [16, 16], "frames": 24, "seconds": 1.4 }
+  }
+}
