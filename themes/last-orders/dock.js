@@ -14,9 +14,7 @@
 import { domainFromUrl, el, phoneQuery, renderFilters } from '/core/dock-kit.js';
 
 const ICON = 128;            /* px, icons are redrawn at this size */
-const REST = 500;            /* ms of stillness that turn passing over a category into choosing it */
-const TREMOR = 6;            /* px to the right that do not count as turning back */
-const STEEPEST = 1.75;       /* about 60 degrees: a pointer climbing or falling faster is going through the list */
+const REST = 50;             /* ms of stillness that turn passing over a category into choosing it */
 const INK = [28, 5, 3], LINE = [255, 67, 56];
 
 export function mount(dock, { groups, links }) {
@@ -73,25 +71,21 @@ export function mount(dock, { groups, links }) {
   Pointing at a category picks it. The links are to the left of the list, so the
   way to them often crosses other categories. The safe triangle covers that way:
   from where the pointer last was on the open category to the top and bottom of
-  the links. Inside it, and not turning back, a category opens only once the
-  pointer rests on it. Clicks, touch and the keyboard work as before.
+  the links. Inside it a category opens only once the pointer rests on it.
+  Clicks, touch and the keyboard work as before.
 */
 function pickOnHover(filters, shelves) {
-  let apex = null, furthest = 0, timer = 0;   /* furthest: the leftmost x since the apex */
-
-  const start = (p) => { apex = p; furthest = p.x; };
+  let apex = null, timer = 0;
 
   function inside(p) {
     if (!apex || !shelves.lastElementChild) return false;
-    const along = apex.x - p.x;
-    furthest = Math.min(furthest, p.x);
-    if (along <= 0 || p.x > furthest + TREMOR) return false;
     const view = shelves.getBoundingClientRect();
-    const reach = Math.max(1, apex.x - view.right);
-    const bottom = Math.min(view.bottom, shelves.lastElementChild.getBoundingClientRect().bottom);
-    const up = Math.min(STEEPEST, Math.max(0, apex.y - view.top) / reach);
-    const down = Math.min(STEEPEST, Math.max(0, bottom - apex.y) / reach);
-    return p.y >= apex.y - 4 - up * along && p.y <= apex.y + 4 + down * along;
+    const top = Math.min(apex.y, view.top) - 24;
+    const bottom = Math.max(apex.y, Math.min(view.bottom, shelves.lastElementChild.getBoundingClientRect().bottom)) + 24;
+    const x0 = apex.x + 10, along = (x0 - p.x) / (x0 - view.right);
+    return along >= 0 && along <= 1
+      && p.y >= apex.y - 5 + (top - apex.y) * along
+      && p.y <= apex.y + 5 + (bottom - apex.y) * along;
   }
 
   filters.addEventListener('pointermove', (event) => {
@@ -99,8 +93,8 @@ function pickOnHover(filters, shelves) {
     clearTimeout(timer);
     const p = { x: event.clientX, y: event.clientY };
     const button = event.target.closest('.filter-btn');
-    const pick = () => { start(p); button.click(); };
-    if (button?.classList.contains('is-active')) start(p);
+    const pick = () => { apex = p; button.click(); };
+    if (button?.classList.contains('is-active')) apex = p;
     else if (button && inside(p)) timer = setTimeout(pick, REST);
     else if (button) pick();
   });

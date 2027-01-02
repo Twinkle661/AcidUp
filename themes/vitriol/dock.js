@@ -21,7 +21,7 @@ const LEGIBLE = 50;           /* room a name needs to be worth pointing at */
 const FIRST = 41;             /* from the hook to the nearest link */
 const ROW = 56;               /* between groups; less when there are many */
 const NAME = { rest: 42, metal: 49, widest: 172, smallest: 0.62 };
-const REST = 0.34;            /* seconds of stillness that turn passing over a group into choosing it */
+const REST = 0.05;            /* seconds of stillness that turn passing over a group into choosing it */
 const REMEMBER = 'vitriol-group';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
