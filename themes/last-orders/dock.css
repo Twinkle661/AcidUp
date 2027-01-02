@@ -34,7 +34,6 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
-.shelves.is-few { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .shelves::-webkit-scrollbar, .filters::-webkit-scrollbar { display: none; }
 
 .cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; outline-offset: -2px; }
@@ -46,7 +45,6 @@
   height: clamp(24px, calc(10.7vh - 35.5px), 88px);
   border-radius: 3px;
 }
-.is-few .lamp { height: clamp(80px, 19vh, 210px); }
 .is-picked .lamp { --lamp: #fffaf0, #ffe3b4, #f0a052; }
 html:not(.is-glass) .lamp { background: #e2a469; }
 html:not(.is-glass) .is-picked .lamp { background: #ffe3b4; }
@@ -61,8 +59,16 @@ html:not(.is-glass) .is-picked .lamp { background: #ffe3b4; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.is-few .cell-name { font-size: 17px; }
 .is-picked .cell-name { color: var(--color-primary); }
+
+/* One category: two looser columns. The lamps' height leaves room for three rows. */
+@media (min-width: 641px) {
+  .shelves.is-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 22px; margin: 14px 18px; }
+  .is-group .cell { gap: 6px; }
+  .is-group .lamp { height: clamp(60px, calc(23vh - 82px), 200px); }
+  .is-group .cell-icon { height: 44%; }
+  .is-group .cell-name { font-size: 17px; }
+}
 
 /* ---- categories ---- */
 
@@ -129,9 +135,9 @@ html:not(.is-glass) .is-picked .lamp { background: #ffe3b4; }
   .dock-title { font-size: 24px; padding: 6px 10px 7px; }
   .filters { grid-area: 2 / 1; flex-direction: row; margin: 0; padding: 0; overflow: auto hidden; }
   .filter-btn { min-height: 40px; font-size: 16px; }
-  .shelves, .shelves.is-few { grid-area: 3 / 1; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 16px; }
+  .shelves { grid-area: 3 / 1; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 16px; }
   .no-dock .launcher { grid-area: 3 / 1; }
-  .lamp, .is-few .lamp { height: 58px; }
-  .cell-name, .is-few .cell-name { font-size: 13px; }
+  .lamp { height: 58px; }
+  .cell-name { font-size: 13px; }
   .pick { display: none; }
 }
