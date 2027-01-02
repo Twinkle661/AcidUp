@@ -2,7 +2,8 @@
   Last Orders — dock: a vending machine's screen
   ---------------------------------------------------------------------------
   Lit shelves of links, the categories beside them, and the picked link large at
-  the bottom. Everything is ordinary DOM; background.js paints it onto the glass
+  the bottom. Pointing at a category opens it, except on the way to the links
+  (see pickOnHover). Everything is ordinary DOM; background.js paints it onto the glass
   (paint.js lists the CSS it understands and what the data attributes mean).
 
   Icons are printed in dark ink on the lamps, whatever their own colours. That
@@ -10,9 +11,10 @@
   is replaced by the link's first letter.
 */
 
-import { domainFromUrl, el, renderFilters } from '/core/dock-kit.js';
+import { domainFromUrl, el, phoneQuery, renderFilters } from '/core/dock-kit.js';
 
 const ICON = 128;            /* px, icons are redrawn at this size */
+const REST = 50;             /* ms of stillness that turn passing over a category into choosing it */
 const INK = [28, 5, 3], LINE = [255, 67, 56];
 
 export function mount(dock, { groups, links }) {
@@ -59,8 +61,45 @@ export function mount(dock, { groups, links }) {
     shelves.scrollTop = 0;
     choose(shown[0] ?? null);
   }
-  renderFilters(dock.querySelector('.filters'), groups, fill);
+  const filters = dock.querySelector('.filters');
+  renderFilters(filters, groups, fill);
+  pickOnHover(filters, shelves);
   fill('all');
+}
+
+/*
+  Pointing at a category picks it. The links are to the left of the list, so the
+  way to them often crosses other categories. The safe triangle covers that way:
+  from where the pointer last was on the open category to the top and bottom of
+  the links. Inside it a category opens only once the pointer rests on it.
+  Clicks, touch and the keyboard work as before.
+*/
+function pickOnHover(filters, shelves) {
+  let apex = null, timer = 0;
+
+  function inside(p) {
+    if (!apex || !shelves.lastElementChild) return false;
+    const view = shelves.getBoundingClientRect();
+    const top = Math.min(apex.y, view.top) - 24;
+    const bottom = Math.max(apex.y, Math.min(view.bottom, shelves.lastElementChild.getBoundingClientRect().bottom)) + 24;
+    const x0 = apex.x + 10, along = (x0 - p.x) / (x0 - view.right);
+    return along >= 0 && along <= 1
+      && p.y >= apex.y - 5 + (top - apex.y) * along
+      && p.y <= apex.y + 5 + (bottom - apex.y) * along;
+  }
+
+  filters.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch' || phoneQuery.matches) return;
+    clearTimeout(timer);
+    const p = { x: event.clientX, y: event.clientY };
+    const button = event.target.closest('.filter-btn');
+    const pick = () => { apex = p; button.click(); };
+    if (button?.classList.contains('is-active')) apex = p;
+    else if (button && inside(p)) timer = setTimeout(pick, REST);
+    else if (button) pick();
+  });
+  filters.addEventListener('pointerleave', () => { clearTimeout(timer); apex = null; });
+  filters.addEventListener('click', () => clearTimeout(timer));
 }
 
 function makeCell(link) {
