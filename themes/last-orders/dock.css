@@ -61,8 +61,11 @@ html:not(.is-glass) .is-picked .lamp { background: #ffe3b4; }
 }
 .is-picked .cell-name { color: var(--color-primary); }
 
-/* One category: two looser columns. The lamps' height leaves room for three rows. */
+/* Everything: small lamps, six rows in view. One category: two looser columns, three rows. */
 @media (min-width: 641px) {
+  .shelves { gap: 14px 12px; margin: 14px 12px; }
+  .cell { gap: 4px; }
+  .lamp { height: clamp(40px, calc(12.2vh - 59px), 88px); }
   .shelves.is-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 22px; margin: 14px 18px; }
   .is-group .cell { gap: 6px; }
   .is-group .lamp { height: clamp(60px, calc(23vh - 82px), 200px); }

@@ -341,7 +341,8 @@ export async function mount(canvas, { baseUrl }) {
   for (const type of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'focusin', 'focusout', 'scroll']) {
     page.addEventListener(type, () => repaint(REPAINT_FOR), true);
   }
-  page.addEventListener('click', () => { if (!stillQuery.matches) kick = 1; });
+  /* Only a real press: dock.js also clicks a category when the pointer comes over it. */
+  page.addEventListener('click', (event) => { if (event.isTrusted && !stillQuery.matches) kick = 1; });
   document.fonts.addEventListener('loadingdone', () => repaint());
   addEventListener('resize', () => repaint());
   addEventListener('pointermove', (event) => {
