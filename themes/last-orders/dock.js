@@ -12,7 +12,6 @@
 
 import { domainFromUrl, el, renderFilters } from '/core/dock-kit.js';
 
-const FEW = 4;               /* up to this many links get large cells */
 const ICON = 128;            /* px, icons are redrawn at this size */
 const INK = [28, 5, 3], LINE = [255, 67, 56];
 
@@ -55,7 +54,7 @@ export function mount(dock, { groups, links }) {
   function fill(tab) {
     const shown = tab === 'all' ? links : links.filter((link) => link.group === tab);
     stock.textContent = `${shown.length} in stock`;
-    shelves.classList.toggle('is-few', shown.length <= FEW);
+    shelves.classList.toggle('is-group', tab !== 'all');
     shelves.replaceChildren(...shown.map((link) => cells.get(link).node));
     shelves.scrollTop = 0;
     choose(shown[0] ?? null);
