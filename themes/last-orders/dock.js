@@ -14,7 +14,8 @@
 import { domainFromUrl, el, phoneQuery, renderFilters } from '/core/dock-kit.js';
 
 const ICON = 128;            /* px, icons are redrawn at this size */
-const REST = 250;            /* ms of stillness that turn passing over a category into choosing it */
+const REST = 500;            /* ms of stillness that turn passing over a category into choosing it */
+const TREMOR = 6;            /* px to the right that do not count as turning back */
 const STEEPEST = 1.75;       /* about 60 degrees: a pointer climbing or falling faster is going through the list */
 const INK = [28, 5, 3], LINE = [255, 67, 56];
 
@@ -76,12 +77,15 @@ export function mount(dock, { groups, links }) {
   pointer rests on it. Clicks, touch and the keyboard work as before.
 */
 function pickOnHover(filters, shelves) {
-  let apex = null, last = null, timer = 0;
+  let apex = null, furthest = 0, timer = 0;   /* furthest: the leftmost x since the apex */
+
+  const start = (p) => { apex = p; furthest = p.x; };
 
   function inside(p) {
     if (!apex || !shelves.lastElementChild) return false;
     const along = apex.x - p.x;
-    if (along <= 0 || p.x > last.x) return false;
+    furthest = Math.min(furthest, p.x);
+    if (along <= 0 || p.x > furthest + TREMOR) return false;
     const view = shelves.getBoundingClientRect();
     const reach = Math.max(1, apex.x - view.right);
     const bottom = Math.min(view.bottom, shelves.lastElementChild.getBoundingClientRect().bottom);
@@ -95,11 +99,10 @@ function pickOnHover(filters, shelves) {
     clearTimeout(timer);
     const p = { x: event.clientX, y: event.clientY };
     const button = event.target.closest('.filter-btn');
-    const pick = () => { apex = p; button.click(); };
-    if (button?.classList.contains('is-active')) apex = p;
+    const pick = () => { start(p); button.click(); };
+    if (button?.classList.contains('is-active')) start(p);
     else if (button && inside(p)) timer = setTimeout(pick, REST);
     else if (button) pick();
-    last = p;
   });
   filters.addEventListener('pointerleave', () => { clearTimeout(timer); apex = null; });
   filters.addEventListener('click', () => clearTimeout(timer));
